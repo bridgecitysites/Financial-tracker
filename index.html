@@ -60,6 +60,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .shell{display:grid;grid-template-columns:212px minmax(0,1fr)}
 #nav{position:sticky;top:63px;align-self:start;padding:14px 10px;display:flex;flex-direction:column;gap:2px;max-height:calc(100vh - 63px);overflow:auto;border-right:1px solid var(--rule)}
 #nav a{flex:none;display:flex;align-items:center;gap:8px;padding:9px 12px;border-radius:8px;color:var(--mute);text-decoration:none;font-weight:500;min-height:42px;white-space:nowrap}
+@media(min-width:901px){html[lang=fr-CA] #nav a{white-space:normal;line-height:1.25}}
 #nav a:hover{color:var(--ink)}
 #nav a[aria-current]{background:var(--mist);color:var(--ink)}
 #nav .n{margin-left:auto;background:var(--gb);color:#fff;border-radius:10px;font-size:13px;padding:0 7px;line-height:20px}
@@ -265,6 +266,7 @@ body.signedout #nav,body.signedout .top .month,body.signedout .top .btn:not(#mod
 <button class="btn" data-a="undo" id="undob">Undo</button>
 <button class="btn" data-a="save" id="saveb">Loading&hellip;</button>
 <button class="btn p" data-a="addtx"><span aria-hidden="true">+</span><span class="hide-s">Add transaction</span><span class="show-s">Add</span></button>
+<button class="btn" data-a="lang" id="langb" lang="fr" data-notr>Français</button>
 </header>
 <div class="shell"><nav id="nav" aria-label="Sections"></nav><main id="view"><p class="mute">Loading your money&hellip;</p></main></div>
 <div id="modal" class="modal" hidden></div>
@@ -272,8 +274,11 @@ body.signedout #nav,body.signedout .top .month,body.signedout .top .btn:not(#mod
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
+<script src="fr.js"></script>
 <script id="main">
 {
+let LANG='en';try{LANG=localStorage.getItem('mhap-lang')==='fr'?'fr':'en'}catch(e){}
+const LOC=LANG==='fr'?'fr-CA':'en-CA';document.documentElement.lang=LANG==='fr'?'fr-CA':'en';
 const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -283,8 +288,8 @@ const TODAY=iso(new Date()),CUR=TODAY.slice(0,7),DAY=+TODAY.slice(8);
 const ymOf=d=>String(d).slice(0,7);
 const addM=(ym,n)=>{const[y,m]=ym.split('-').map(Number);const t=y*12+m-1+n;return Math.floor(t/12)+'-'+pad(t%12+1)};
 const dim=ym=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m,0).getDate()};
-const mLab=(ym,o={month:'short'})=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,15).toLocaleString('en',o)};
-const dLab=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleString('en',{month:'short',day:'numeric'})};
+const mLab=(ym,o={month:'short'})=>{const[y,m]=ym.split('-').map(Number);return new Date(y,m-1,15).toLocaleString(LOC,o)};
+const dLab=d=>{const[y,m,dd]=d.split('-').map(Number);return new Date(y,m-1,dd).toLocaleString(LOC,{month:'short',day:'numeric'})};
 const addD=(d,n)=>{const[y,m,dd]=d.split('-').map(Number);return iso(new Date(y,m-1,dd+n))};
 const mBetween=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return(y2*12+m2)-(y1*12+m1)};
 const sum=a=>a.reduce((s,x)=>s+(+x||0),0);
@@ -317,12 +322,30 @@ const UI={nwr:'1Y',tq:'',tm:'all',tc:'',ta:'',tr:false,sel:new Set(),tlim:150,tt
 let SEL,stored={};try{stored=JSON.parse(localStorage.getItem('mhap-ui')||'{}')}catch(e){}
 SEL=stored.sel&&/^\d{4}-\d\d$/.test(stored.sel)&&stored.sel<=addM(CUR,1)?stored.sel:CUR;
 
+/* ---------- French ---------- */
+let TR=null;
+(function(){const FR=window.MHAP_FR;if(LANG!=='fr'||!FR)return;const rx=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+ const MON='((?:janvier|février|mars|avril|mai|juin|juillet|août|septembre|octobre|novembre|décembre)(?: \\d{4})?)';
+ const pats=FR.pat.map(([en,fr])=>{const order=[];const re=new RegExp('^'+rx(en).replace(/\\\{(\d|M)\\\}/g,(m,k)=>{order.push(k);return k==='M'?MON:'(.+?)'})+'$');return{re,fr,order,len:en.replace(/\{(\d|M)\}/g,'').length}}).sort((a,b)=>b.len-a.len);
+ const frags=FR.frag.map(([r,t])=>[new RegExp(r,'g'),t]);const D=FR.dict;
+ TR=function(t){const k=t.replace(/\s+/g,' ').trim();if(!k)return t;let out=D[k];
+  if(out==null){for(const p of pats){const m=k.match(p.re);if(m){const v={};p.order.forEach((key,i)=>{const g=m[i+1];v[key]=key==='M'?g:(D[g]!=null?D[g]:g)});out=p.fr.replace(/\{(\d|M)\}/g,(x,key)=>v[key]!=null?v[key]:'');break}}}
+  if(out==null){let s2=k,ch=false;for(const[re,r]of frags){const n=s2.replace(re,r);if(n!==s2){s2=n;ch=true}}if(ch)out=s2}
+  if(out==null)return t;return t.match(/^\s*/)[0]+out+t.match(/\s*$/)[0]};
+ const skip=n=>{const pe=n.nodeType===1?n:n.parentElement;return!pe||!!pe.closest('script,style,textarea,.msg,[data-notr]')};
+ const trText=n=>{if(skip(n))return;const v=n.nodeValue;if(!/[A-Za-z]/.test(v))return;const o=TR(v);if(o!==v)n.nodeValue=o};
+ const trAttrs=e=>{if(!e.closest||e.closest('script,style,.msg,[data-notr]'))return;for(const a of['placeholder','aria-label','title']){const v=e.getAttribute&&e.getAttribute(a);if(v&&/[A-Za-z]/.test(v)){const o=TR(v);if(o!==v)e.setAttribute(a,o)}}};
+ const trTree=root=>{if(root.nodeType===3){trText(root);return}if(root.nodeType!==1)return;trAttrs(root);const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let n;const L=[];while((n=w.nextNode()))L.push(n);L.forEach(trText);root.querySelectorAll('[placeholder],[aria-label],[title]').forEach(trAttrs)};
+ const go=()=>{trTree(document.body);new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')trText(m.target);else if(m.type==='attributes')trAttrs(m.target);else m.addedNodes.forEach(trTree)}}).observe(document.body,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:['placeholder','aria-label','title']})};
+ if(document.body)go();else document.addEventListener('DOMContentLoaded',go)})();
+const T=s=>TR?TR(s):s;
+
 /* ---------- formatting ---------- */
 let NF,NF2,NFC;const NFX={};
-function setFmt(){try{NF=new Intl.NumberFormat('en-CA',{style:'currency',currency:S.cur,maximumFractionDigits:0});NF2=new Intl.NumberFormat('en-CA',{style:'currency',currency:S.cur});NFC=new Intl.NumberFormat('en-CA',{style:'currency',currency:S.cur,notation:'compact',maximumFractionDigits:1})}catch(e){S.cur='CAD';setFmt()}}
+function setFmt(){try{NF=new Intl.NumberFormat(LOC,{style:'currency',currency:S.cur,maximumFractionDigits:0});NF2=new Intl.NumberFormat(LOC,{style:'currency',currency:S.cur});NFC=new Intl.NumberFormat(LOC,{style:'currency',currency:S.cur,notation:'compact',maximumFractionDigits:1})}catch(e){S.cur='CAD';setFmt()}}
 setFmt();
 const f0=v=>NF.format(Math.round(v)||0),f2=v=>NF2.format(v||0),fc=v=>NFC.format(v||0);
-const fA=(v,cur)=>{cur=cur||S.cur;if(cur===S.cur)return f2(v);try{return(NFX[cur]||(NFX[cur]=new Intl.NumberFormat('en-CA',{style:'currency',currency:cur}))).format(v)}catch(e){return f2(v)}};
+const fA=(v,cur)=>{cur=cur||S.cur;if(cur===S.cur)return f2(v);try{return(NFX[cur]||(NFX[cur]=new Intl.NumberFormat(LOC,{style:'currency',currency:cur}))).format(v)}catch(e){return f2(v)}};
 const chg=v=>`<span>${v>=0?'&#9650;':'&#9660;'} ${f0(Math.abs(v))}</span>`;
 const pct=v=>Math.round(v*100)+'%';
 
@@ -646,12 +669,12 @@ V.assistant=()=>`<div class="vh"><div><h1>Ask AI about your money</h1><p class="
 <section class="card"><div id="chat" class="log" aria-live="polite"></div><div class="chips" id="qchips">${QS.map(q=>`<button class="chip btnchip" data-a="askq" data-q="${esc(q)}">${esc(q)}</button>`).join('')}</div>
 <form data-form="chat" class="row"><input name="q" id="chatq" placeholder="Ask about spending, budgets, goals or debt" aria-label="Your question" style="flex:1 1 260px" autocomplete="off"><button class="btn p" id="chatgo">Ask</button>${UI.busy?'<button type="button" class="btn" data-a="stop">Stop</button>':''}</form></section>`;
 function paintChat(){const L=$('#chat');if(!L)return;let h='';
- if(AI===null)h+=`<div class="msg a">Ask AI isn't set up for this app yet, or you're offline. Here's what stands out in your numbers instead:\n\n${insights().map(i=>'- '+i.m).join('\n')}</div>`;
- else if(AI===undefined&&!UI.chat.length)h+='<div class="msg a">Connecting&hellip;</div>';
- else if(!UI.chat.length)h+='<div class="msg a">Ask anything about your accounts, spending, budget, goals, debt or retirement plan. Try one of the questions below.</div>';
- h+=UI.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content||(m.pending?'Thinking…':''))}</div>`).join('');L.innerHTML=h;L.scrollTop=L.scrollHeight;
+ if(AI===null)h+=`<div class="msg a">${esc(T("Ask AI isn't set up for this app yet, or you're offline. Here's what stands out in your numbers instead:"))}\n\n${insights().map(i=>'- '+esc(T(i.m))).join('\n')}</div>`;
+ else if(AI===undefined&&!UI.chat.length)h+=`<div class="msg a">${esc(T('Connecting…'))}</div>`;
+ else if(!UI.chat.length)h+=`<div class="msg a">${esc(T('Ask anything about your accounts, spending, budget, goals, debt or retirement plan. Try one of the questions below.'))}</div>`;
+ h+=UI.chat.map(m=>`<div class="msg ${m.role==='user'?'u':'a'}">${esc(m.content||(m.pending?T('Thinking…'):''))}</div>`).join('');L.innerHTML=h;L.scrollTop=L.scrollHeight;
  const go=$('#chatgo');if(go)go.disabled=UI.busy||!AI}
-const SYS=`You are the assistant inside MHAP Financials, the user's personal finance tracker. Use only the data below (recentTransactions rows are [date, merchant, amount, category]; negative amounts are money out). Be concrete with their numbers and brief (under 180 words). Plain text only: short paragraphs or lines starting with "- ". No headings, tables or bold. If a question needs tax, legal or investment advice, give the general picture and say a professional can confirm specifics.`;
+const SYS=`You are the assistant inside MHAP Financials, the user's personal finance tracker. Use only the data below (recentTransactions rows are [date, merchant, amount, category]; negative amounts are money out). Be concrete with their numbers and brief (under 180 words). Plain text only: short paragraphs or lines starting with "- ". No headings, tables or bold. If a question needs tax, legal or investment advice, give the general picture and say a professional can confirm specifics.`+(LANG==='fr'?' Answer in Canadian French.':'');
 function ctxJSON(){const ms=months().slice(-6);return JSON.stringify({today:TODAY,currency:S.cur,selectedMonth:SEL,netWorth:Math.round(nwSeries().at(-1).v),
  monthly:ms.map(m=>{const s=mStats(m);return{month:m,income:Math.round(s.inc),spending:Math.round(s.spend),savingsRate:+s.rate.toFixed(2)}}),
  budget:S.cats.filter(c=>EXP.has(c.group)||c.group==='savings').map(c=>{const a=avail(SEL,c.id);return{category:c.name,group:c.group,budget:Math.round(a.b),spent:Math.round(a.s),available:Math.round(a.a)}}).filter(x=>x.budget||x.spent),
@@ -732,7 +755,7 @@ function writeMem(fn){if(!famOK())return;const before=JSON.parse(JSON.stringify(
   if(gone.length){const{error}=await SB.from('family_entries').delete().in('id',gone).eq('user_id',UID);if(error)throw error}}).catch(famErr);render()}
 function famGate(){if(mode!=='db'||!FAM.ready)return`<div class="vh"><div><h1>Family</h1><p class="mute">Loading your family…</p></div></div>`;if(FAM.err)return`<div class="vh"><div><h1>Family</h1><p class="mute">Couldn’t reach the family data. Check your connection and try again.</p><p><button class="btn" data-a="famretry">Try again</button></p></div></div>`;
  return`<div class="vh"><div><h1>Set up your family</h1><p class="mute">Your personal finances stay private. Only what you log in the Family tab is shared with family members.</p></div></div>
-<div class="grid g2"><section class="card"><h2>Start a family</h2><p class="mute sm">You'll get an invite code to give your family.</p><form data-form="famnew" class="fr"><label>Family name<input name="name" value="Our family" maxlength="60" required></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Create family</button></form></section>
+<div class="grid g2"><section class="card"><h2>Start a family</h2><p class="mute sm">You'll get an invite code to give your family.</p><form data-form="famnew" class="fr"><label>Family name<input name="name" value="${esc(T('Our family'))}" maxlength="60" required></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Create family</button></form></section>
 <section class="card"><h2>Join with a code</h2><p class="mute sm">Ask whoever started the family for their 8-character invite code.</p><form data-form="famjoin" class="fr"><label>Invite code<input name="code" maxlength="12" required autocapitalize="characters" style="text-transform:uppercase"></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Join family</button></form></section></div>`}
 const inviteNote=()=>`<section class="card"><h2>Bring your family in</h2><p>Send your family the app link and your invite code: <b style="font:600 22px 'Space Grotesk',Inter,sans-serif;letter-spacing:.08em">${esc(FAM.code||'')}</b> <button class="btn sm" data-a="copycode">Copy code</button></p><p class="mute sm">They create their own account, open Family, and choose Join with a code. Their own accounts and budgets stay private. Only what they log in the Family tab is shared.</p></section>`;
 function forOpts(sel){const f=fm();const g={};f.cats.forEach(c=>{(g[c.grp||'Other']=g[c.grp||'Other']||[]).push(c)});return Object.entries(g).map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="cat:${esc(c.id)}"${sel==='cat:'+c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')+(f.goals.length?`<optgroup label="Family goals">${f.goals.map(x=>`<option value="goal:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`:'')+(mids().length>1?`<optgroup label="Pay back a family member">${mids().filter(i=>i!==UID).map(i=>`<option value="to:${esc(i)}">${esc(nm(i))}</option>`).join('')}</optgroup>`:'')}
@@ -864,7 +887,7 @@ async function flush(){if(mode!=='db'||!SB)return;if(saving){flush.again=true;re
  saving=false;paintSave();if(flush.again){flush.again=false;flush()}}
 window.addEventListener('online',()=>{if(dirty)flush();if(FAM.fid)famReload()});
 function fromRows(rows){const docs=rows.map(r=>({id:r.doc,data:()=>r.body}));const core=docs.find(d=>d.id==='core');if(!core)return null;const st=JSON.parse(JSON.stringify((core.data()||{}).s||{}));st.tx=[];docs.filter(d=>d.id.startsWith('tx-')).forEach(d=>{const l=(d.data()||{}).list;if(Array.isArray(l))st.tx.push(...JSON.parse(JSON.stringify(l)))});st.tx.sort((a,b)=>String(b.d).localeCompare(String(a.d)));return st}
-function paintSave(){const b=$('#saveb');if(!b)return;b.classList.toggle('dirty',mode==='db'&&dirty&&!saving);b.disabled=!(mode==='db'&&dirty)||saving;b.textContent=mode==='loading'||mode==='auth'?'…':saving?'Saving…':dirty?(navigator.onLine===false?'Offline':'Save now'):'Saved';const u=$('#undob');if(u)u.disabled=!UNDO.length;const mb=$('#modeb');if(mb)mb.textContent=document.documentElement.getAttribute('data-mode')==='night'?'Day mode':'Dark mode'}
+function paintSave(){const b=$('#saveb');if(!b)return;b.classList.toggle('dirty',mode==='db'&&dirty&&!saving);b.disabled=!(mode==='db'&&dirty)||saving;b.textContent=mode==='loading'||mode==='auth'?'…':saving?'Saving…':dirty?(navigator.onLine===false?'Offline':'Save now'):'Saved';const u=$('#undob');if(u)u.disabled=!UNDO.length;const mb=$('#modeb');if(mb)mb.textContent=T(document.documentElement.getAttribute('data-mode')==='night'?'Day mode':'Dark mode');const lb=$('#langb');if(lb){lb.textContent=LANG==='fr'?'English':'Français';lb.lang=LANG==='fr'?'en':'fr'}}
 let ttm;function toast(msg,act,fn){const t=$('#toast');t.innerHTML=`<span>${esc(msg)}</span>${act?`<button class="btn sm" id="tact">${esc(act)}</button>`:''}<button class="x" id="tclose" aria-label="Dismiss">&times;</button>`;t.hidden=false;if(act)$('#tact').onclick=()=>{t.hidden=true;fn()};$('#tclose').onclick=()=>{t.hidden=true};clearTimeout(ttm);ttm=setTimeout(()=>{t.hidden=true},act?9000:5000)}
 function confetti(){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const w=document.createElement('div');w.className='cf';for(let i=0;i<80;i++){const p=document.createElement('i');p.style.left=Math.random()*100+'%';p.style.background=PAL[i%PAL.length];p.style.animationDelay=(Math.random()*.35)+'s';p.style.setProperty('--dx',(Math.random()*200-100)+'px');p.style.setProperty('--r',(Math.random()*900-450)+'deg');w.appendChild(p)}document.body.appendChild(w);setTimeout(()=>w.remove(),2600)}
 
@@ -926,7 +949,8 @@ A.authmode=el=>{UI.auth=el.dataset.v;render()};
 A.sugyes=el=>{const t=S.tx.find(x=>x.id===el.dataset.id);if(!t||!t.sug)return;const c=t.sug,m=t.merch;commit(()=>{t.cat=c;t.review=false;delete t.sug});
  toast(`Filed under ${cOf(c).name}.`,`Always for ${m}`,()=>{commit(()=>{const k=m.toLowerCase();if(!S.rules.some(r=>r.val===k&&r.cat===c))S.rules.push({id:uid(),val:k,cat:c,tag:'',rename:''})});toast('Saved. '+m+' will go to '+cOf(c).name+' from now on.')})};
 A.sugall=()=>{let n=0;commit(()=>S.tx.forEach(t=>{if(t.sug&&CAT()[t.sug]){t.cat=t.sug;t.review=false;delete t.sug;n++}}));toast(`Confirmed ${n} categories.`)};
-A.askq=el=>ask(el.dataset.q);A.stop=()=>{if(UI.ctrl)UI.ctrl.abort()};
+A.askq=el=>ask(el.textContent.trim());
+A.lang=async()=>{try{if(dirty)await flush()}catch(e){}try{localStorage.setItem('mhap-lang',LANG==='fr'?'en':'fr')}catch(e){}location.reload()};A.stop=()=>{if(UI.ctrl)UI.ctrl.abort()};
 
 /* ---------- forms ---------- */
 const FM={};
@@ -1070,7 +1094,7 @@ Rules:
 - Pay and paychecks are add_transaction with direction "in".
 - Decide money in or money out first; you are always sure of that. Then set "sure": true only when the category is clearly right (they named it, or the merchant is in recentMerchants). Set "sure": false when the category is your best guess. A guess is fine: the app saves it as spending or income now and asks them to confirm the category later.
 - The summary says what you did in plain words.
-CONTEXT: ${JSON.stringify(ctx)}
+${LANG==='fr'?'They may speak French or English. Write "summary" and "unclear" in Canadian French. Keep category, account and goal names exactly as written in CONTEXT.\n':''}CONTEXT: ${JSON.stringify(ctx)}
 WHAT THEY SAID: """${said.slice(0,4000)}"""`;
  try{const r=await AI.json(prompt,{cache:false});UI.vi.summary=String((r&&r.summary)||'').slice(0,300);UI.vi.unclear=(Array.isArray(r&&r.unclear)?r.unclear:[]).map(x=>String(x).slice(0,140)).slice(0,6);UI.vi.ops=viResolve(r&&r.ops);UI.vi.edit=false;UI.vi.busy=false;if(p)p.textContent='';if(b){b.disabled=false;b.textContent='Review changes'}viModal()}
  catch(e){UI.vi.busy=false;if(b){b.disabled=false;b.textContent='Review changes'}const c=e&&e.code;if(c==='not_granted'||c==='sampling_disabled'){AI=null;render();return}if(p)p.textContent=c==='rate_limited'?'Every AI service is busy or out of free requests right now. Try again later.':c==='invalid_json'?'The AI’s answer didn’t come through right. Try saying it a little differently.':c==='cancelled'?'':'Something went wrong reaching the AI. Try again.'}};
@@ -1130,10 +1154,10 @@ function render(){const r=route();try{localStorage.setItem('mhap-ui',JSON.string
  try{v.innerHTML=mode==='auth'?authView():mode==='loading'?'<div class="ld"><h2>Loading your finances&hellip;</h2><p class="mute">Fetching your private data.</p></div>':(r==='assistant'?'':viBar(r))+V[r]();const vt=$('#vit');if(vt)grow(vt)}catch(err){console.error(err);v.innerHTML=`<p>Something went wrong drawing this page. <button class="btn" data-a="undo">Undo the last change</button></p>`}
  charts(v);if(r==='transactions'&&UI.ttab==='list')paintTx();if(r==='debt')paintDebt();if(r==='plan')paintPlan();if(r==='invest')paintFee();if(r==='assistant')paintChat();
  if(r!==lastRoute){if(lastRoute)window.scrollTo(0,0);lastRoute=r;const cur=$('#nav [aria-current]');if(cur&&innerWidth<900)cur.scrollIntoView({block:'nearest',inline:'center'})}
- document.title=(NAV.find(n=>n[0]===r)||['',''])[1]+' · MHAP Financials';paintSave()}
+ document.title=T((NAV.find(n=>n[0]===r)||['',''])[1])+' · MHAP Financials';paintSave()}
 function drawIcon(){return''}
 function webDict(){const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return null;let rec=null,st='idle';const H={};const set=(x,reason)=>{st=x;if(H.s)H.s(reason?{state:x,reason}:{state:x})};
- return{start(){return new Promise((res,rej)=>{let ok=false;try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=navigator.language||'en-CA';
+ return{start(){return new Promise((res,rej)=>{let ok=false;try{rec=new SR();rec.continuous=true;rec.interimResults=true;rec.lang=LANG==='fr'?'fr-CA':(navigator.language||'en-CA');
    rec.onstart=()=>{ok=true;set('listening');res()};
    rec.onresult=e=>{let interim='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){if(H.f)H.f({text:' '+r[0].transcript.trim()})}else interim+=r[0].transcript}if(H.p)H.p({text:interim})};
    rec.onerror=e=>{const code=(e.error==='not-allowed'||e.error==='service-not-allowed')?'not_granted':e.error==='no-speech'||e.error==='aborted'?'stopped':'upstream_error';if(!ok)rej({code});set('idle',code)};
