@@ -42,3 +42,5 @@ https://bridgecitysites.github.io/Financial-tracker/
 - **Free offline reader**: when no AI is available, simple English or French sentences are read on the device.
 - **Bill reminders** (Setup): device notifications, plus a calendar file that reminds you even when the app is closed.
 - **Monthly recap**, **CSV export**, **print / save as PDF**, **split a purchase**, **kids' allowance and chores** (Family), **savings challenges** (Goals).
+- **Floating assistant** for each theme (Penny, Sentinel, Courier, Tape 1973, Shalom): tap to ask about your money by voice or text, it answers aloud; tap › to tuck it into the screen edge.
+- **Edit names** button on most pages: tap any category, account, goal, bill or family name to rename or change it.
