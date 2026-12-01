@@ -5,7 +5,7 @@
 // Secrets to set in Supabase > Edge Functions > Secrets:
 //   ANTHROPIC_API_KEY  your key from console.anthropic.com (required)
 //   ALLOWED_EMAILS     comma-separated emails of family members (recommended)
-//   CLAUDE_MODEL       optional; defaults to claude-sonnet-5-5
+//   CLAUDE_MODEL       optional; defaults to claude-haiku-5-5 (the cheapest)
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CORS = {
@@ -48,7 +48,7 @@ Deno.serve(async (req) => {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
     body: JSON.stringify({
-      model: Deno.env.get("CLAUDE_MODEL") || "claude-sonnet-5-5",
+      model: Deno.env.get("CLAUDE_MODEL") || "claude-haiku-5-5",
       max_tokens: Math.min(Number(body.max_tokens) || 1500, 4000),
       messages,
     }),
