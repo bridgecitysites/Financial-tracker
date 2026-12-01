@@ -13,6 +13,8 @@
 //   GROQ_MODEL         default openai/gpt-oss-120b
 //   GEMINI_MODEL       default gemini-flash-latest
 //   CLAUDE_MODEL       default claude-haiku-5-5
+//   GROQ_VISION_MODEL  model for receipt photos on Groq, default qwen/qwen3.8-27b
+//   GEMINI_VISION_MODEL model for receipt photos on Gemini, default same as GEMINI_MODEL
 import { createClient } from "jsr:@supabase/supabase-js@2";
 
 const CORS = {
@@ -23,7 +25,35 @@ const CORS = {
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { ...CORS, "Content-Type": "application/json" } });
 
-type Msg = { role: "user" | "assistant"; content: string };
+type Part = { type: "text"; text: string } | { type: "image_url"; image_url: { url: string } };
+type Msg = { role: "user" | "assistant"; content: string | Part[] };
+
+// Accept plain text, or text plus up to 3 photos sent as data URLs (receipts).
+function cleanContent(c: unknown): string | Part[] | null {
+  if (typeof c === "string") return c.trim() ? c.slice(0, 60000) : null;
+  if (!Array.isArray(c)) return null;
+  const parts: Part[] = [];
+  let images = 0;
+  for (const p of c.slice(0, 8) as any[]) {
+    if (p?.type === "text" && typeof p.text === "string" && p.text.trim()) parts.push({ type: "text", text: p.text.slice(0, 60000) });
+    else if (p?.type === "image_url" && typeof p.image_url?.url === "string" && images < 3 &&
+      /^data:image\/(png|jpeg|jpg|webp|gif);base64,/.test(p.image_url.url) && p.image_url.url.length < 7_000_000) {
+      parts.push({ type: "image_url", image_url: { url: p.image_url.url } });
+      images++;
+    }
+  }
+  return parts.some((x) => x.type === "text") ? parts : null;
+}
+const hasImage = (m: Msg[]) => m.some((x) => Array.isArray(x.content) && x.content.some((p) => p.type === "image_url"));
+// Claude takes images in its own format.
+const toClaude = (m: Msg[]) => m.map((x) => ({
+  role: x.role,
+  content: typeof x.content === "string" ? x.content : x.content.map((p) => {
+    if (p.type === "text") return { type: "text", text: p.text };
+    const mt = p.image_url.url.match(/^data:(image\/[a-z]+);base64,(.*)$/s);
+    return { type: "image", source: { type: "base64", media_type: mt ? mt[1].replace("jpg", "jpeg") : "image/jpeg", data: mt ? mt[2] : "" } };
+  }),
+}));
 type Result = { ok: true; text: string } | { ok: false; status: number; error: string };
 
 const env = (k: string) => Deno.env.get(k) ?? "";
@@ -52,18 +82,18 @@ async function openAIStyle(url: string, key: string, model: string, messages: Ms
 const PROVIDERS: Record<string, { name: string; key: string; run: (m: Msg[], max: number) => Promise<Result> }> = {
   groq: {
     name: "Groq", key: "GROQ_API_KEY",
-    run: (m, max) => openAIStyle("https://api.groq.com/openai/v1/chat/completions", env("GROQ_API_KEY"), env("GROQ_MODEL") || "openai/gpt-oss-120b", m, max),
+    run: (m, max) => openAIStyle("https://api.groq.com/openai/v1/chat/completions", env("GROQ_API_KEY"), hasImage(m) ? (env("GROQ_VISION_MODEL") || "qwen/qwen3.8-27b") : (env("GROQ_MODEL") || "openai/gpt-oss-120b"), m, max),
   },
   gemini: {
     name: "Gemini", key: "GEMINI_API_KEY",
-    run: (m, max) => openAIStyle("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", env("GEMINI_API_KEY"), env("GEMINI_MODEL") || "gemini-flash-latest", m, max),
+    run: (m, max) => openAIStyle("https://generativelanguage.googleapis.com/v1beta/openai/chat/completions", env("GEMINI_API_KEY"), (hasImage(m) && env("GEMINI_VISION_MODEL")) || env("GEMINI_MODEL") || "gemini-flash-latest", m, max),
   },
   claude: {
     name: "Claude", key: "ANTHROPIC_API_KEY",
     run: async (m, max) => {
       const { status, data } = await post("https://api.anthropic.com/v1/messages",
         { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01" },
-        { model: env("CLAUDE_MODEL") || "claude-haiku-5-5", max_tokens: max, messages: m });
+        { model: env("CLAUDE_MODEL") || "claude-haiku-5-5", max_tokens: max, messages: toClaude(m) });
       if (status !== 200) return { ok: false, status, error: data?.error?.message ?? `HTTP ${status}` };
       const text = (data?.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
       return text ? { ok: true, text } : { ok: false, status: 502, error: "Empty answer" };
@@ -87,9 +117,10 @@ Deno.serve(async (req) => {
   let body: { messages?: unknown; max_tokens?: unknown };
   try { body = await req.json(); } catch { return json({ error: "Bad request" }, 400); }
   const messages: Msg[] = (Array.isArray(body.messages) ? body.messages : [])
-    .filter((m: any) => m && (m.role === "user" || m.role === "assistant") && typeof m.content === "string" && m.content.trim())
-    .slice(-20)
-    .map((m: any) => ({ role: m.role, content: m.content.slice(0, 60000) }));
+    .filter((m: any) => m && (m.role === "user" || m.role === "assistant"))
+    .map((m: any) => ({ role: m.role, content: cleanContent(m.content) }))
+    .filter((m: any) => m.content !== null)
+    .slice(-20) as Msg[];
   if (!messages.length || messages[0].role !== "user" || messages[messages.length - 1].role !== "user") {
     return json({ error: "No question" }, 400);
   }

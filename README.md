@@ -34,3 +34,11 @@ A personal and family finance tracker you can install on phones and computers.
 ## Live app
 
 https://bridgecitysites.github.io/Financial-tracker/
+
+## Themes and extras (December 2026)
+
+- **Themes** (top bar menu, or Setup › Appearance): Day, Dark, **Aniki** (inspired by Dota 2), **Prio** (inspired by Interview with the Vampire) and **Donna Kiclaire** (faith, Congo colours and extra-large, plain-language screens). All art and text in the themes is original.
+- **Receipt photos**: the 📷 button next to verbal input reads a receipt with AI. Needs the updated `ai` function (redeploy `supabase/functions/ai/index.ts`). Optional secrets: `GROQ_VISION_MODEL`, `GEMINI_VISION_MODEL`.
+- **Free offline reader**: when no AI is available, simple English or French sentences are read on the device.
+- **Bill reminders** (Setup): device notifications, plus a calendar file that reminds you even when the app is closed.
+- **Monthly recap**, **CSV export**, **print / save as PDF**, **split a purchase**, **kids' allowance and chores** (Family), **savings challenges** (Goals).
