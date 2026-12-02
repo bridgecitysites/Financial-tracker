@@ -59,8 +59,9 @@ A.rankcfg=()=>{const th=curTheme();if(!['aniki','prio','donna'].includes(th))ret
  const f=$('#modal form');const upd=()=>{const cc=rkForm(new FormData(f),true),rr=rkStatFor(cc),N=th==='aniki'?RANKS.length:th==='prio'?VT.length:TREE.length;
   const names=th==='aniki'?RANKS.map(x=>L(x[0],x[1])):th==='prio'?VT.map(x=>L(...x.name)):TREE.map(x=>L(...x.name));
   f.querySelector('.rk-prev').innerHTML=rr?`<p class="step">${L('With this choice','Avec ce choix')}</p><h3>${esc(names[rkPos(rr.f,N).i])}</h3>${rkLine(rr,N,names)}`:(cc.mode==='goal'?`<p class="mute">${L('Enter an amount to see where you would be.','Entrez un montant pour voir où vous seriez.')}</p>`:`<p class="mute">${L('Your rank follows the game’s own rules.','Votre rang suit les règles du jeu.')}</p>`);
-  const lad=$('#modal .rk-lad');if(lad){lad.outerHTML=rkLadder(th,rr)}};
+  const lad=$('#modal .rk-lad');if(lad){lad.outerHTML=rkLadder(th,rr)}rkCur()};
  f.addEventListener('input',upd);f.addEventListener('change',upd);upd()};
+function rkCur(){const l=$('#modal .rk-lad'),c=l&&l.querySelector('li.cur');if(c)l.scrollTop=Math.max(0,c.offsetTop-l.clientHeight/2+c.offsetHeight/2)}
 function rkForm(fd,preview){const old=S.rank||{},mode=String(fd.get('mode')||'auto'),c={mode};
  ['saved','kept','worth','rate','budget'].forEach(k=>{const v=+fd.get('top_'+k);if(v>0)c['top_'+k]=v});
  if(mode==='goal'){const g=String(fd.get('goal')||'');if(g){c.goal=g;c.start=old.mode==='goal'&&old.goal===g&&old.start?old.start:TODAY}

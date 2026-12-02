@@ -560,7 +560,6 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 @keyframes rkrays{to{transform:rotate(360deg)}}
 @keyframes rktongue{0%{opacity:.6;transform:scaleY(.8)}100%{opacity:1;transform:scaleY(1.25) translateY(-2px)}}
 :root[data-mode=donna] .seed .rkg i{background:linear-gradient(90deg,#3f7a2a,#7cc04a)}
-@media (max-width:760px){.rkm{grid-template-columns:1fr}.rk-lad{position:static;border-left:0;border-top:1px solid var(--line,#8884);padding:12px 0 0;max-height:none}.rk-lad ol{grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;padding-bottom:6px}.rk-lad li{grid-template-columns:1fr;justify-items:center;text-align:center}.rk-own{grid-template-columns:1fr}}
 @media (prefers-reduced-motion:reduce){.rk-fx::before,.rk-fx b,.rk-lad li.apex .rk-pic>svg{animation:none}}
 .rkm .rk-ic{flex:0 0 1.7em;text-align:center;margin-right:2px}
 .rkline .rklb{font-weight:700}
@@ -573,9 +572,30 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 :root[data-mode=aniki] .rkm{--rkpanel:#141518}
 :root[data-mode=prio] .rkm{--rkpanel:#110d0e}
 :root[data-mode=donna] .rkm{--rkpanel:#ffffff}
-@media (max-width:760px){.rk-lad li.apex{position:static;box-shadow:none}}
 /* the tree keeps its whole canopy at any width; the sides continue the sky and ground */
 .tsvg{background:linear-gradient(#dcecff,#fff8e6 85.4%,#d9c3a0 85.4%,#d9c3a0 90%,#8a5a2b 90%)}
 .seed .tree svg.tsvg{width:100%;height:300px}
 @media (max-width:600px){.seed .tree svg.tsvg{height:230px}}
 .seed .tree{overflow:hidden}.seed .tree svg.tsvg{overflow:visible;background:none}
+
+/* Rank menu as two panes: options scroll on the left, the ranks stay in view on the right */
+.mbox:has(.rkm){height:min(680px,88vh);overflow:hidden;display:flex;flex-direction:column;padding-bottom:0}
+.rkm{flex:1;min-height:0;grid-template-rows:minmax(0,1fr);align-items:stretch}
+.rk-set{overflow-y:auto;overscroll-behavior:contain;padding-right:8px;align-content:start;scrollbar-width:thin;scrollbar-color:var(--rk) transparent}
+.rk-set .mfoot{position:sticky;bottom:0;z-index:3;background:var(--rkpanel,#fff);margin:0;padding:12px 0 16px;box-shadow:0 -12px 14px -8px var(--rkpanel,#fff)}
+.rk-lad{position:relative;top:auto;max-height:none;height:100%;overflow-y:auto;overscroll-behavior:contain;padding-bottom:0;scrollbar-width:thin;scrollbar-color:var(--rk) transparent}
+.rk-lad li.apex{margin-bottom:0;padding-bottom:10px}
+@media (max-width:760px){
+ .mbox:has(.rkm){height:90vh;padding-left:12px;padding-right:12px}
+ .rkm{grid-template-columns:minmax(0,1fr) 92px;gap:10px}
+ .rk-ms{grid-template-columns:1fr}
+ .rk-own{grid-template-columns:1fr}
+ .rk-lad{padding-left:8px}
+ .rk-lad>h3,.rk-lad>p{display:none}
+ .rk-lad ol{margin-top:0}
+ .rk-lad li{grid-template-columns:1fr;justify-items:center;text-align:center;padding:4px 2px;gap:2px}
+ .rk-lad li small,.rk-lad .rk-at{display:none}
+ .rk-lad li.cur .rk-at{display:block;font-size:.72em}
+ .rk-lad li b{font-size:.74em;line-height:1.15}
+ .rk-pic{width:44px;height:44px}.rk-pic .vsig{width:36px;height:44px}
+}
