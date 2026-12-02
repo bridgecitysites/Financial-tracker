@@ -1,0 +1,76 @@
+/* MHAP Financials: phone layout. Applies when <html class="phone"> (small screens, or Setup > Layout > Phone). */
+#tabbar,#deskpill{display:none}
+html.phone #tabbar:not([hidden]){display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:45;padding:4px 6px calc(6px + env(safe-area-inset-bottom,0px));background:var(--panel,#fff);border-top:1px solid var(--rule,#0002);box-shadow:0 -8px 28px #0002;font-family:inherit}
+html.phone #tabbar a,html.phone #tabbar .tb{display:grid;justify-items:center;align-content:center;gap:3px;min-height:56px;border:0;background:none;color:var(--mute,#667);text-decoration:none;font:600 11px/1.1 Inter,system-ui,sans-serif;letter-spacing:.01em;padding:6px 2px;border-radius:12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+html.phone #tabbar a[aria-current],html.phone #tabbar .tb.cur{color:var(--g,#0052a3)}
+html.phone #tabbar a[aria-current] svg,html.phone #tabbar .tb.cur svg{stroke-width:2.4}
+html.phone #tabbar .tab-add{justify-self:center;width:62px;height:62px;margin-top:-26px;border-radius:50%;border:4px solid var(--panel,#fff);background:var(--gb,var(--g,#0052a3));color:#fff;display:grid;place-items:center;box-shadow:0 8px 20px #0004;cursor:pointer;padding:0}
+html.phone #tabbar .tab-add svg{width:30px;height:30px;stroke-width:2.6}
+html.phone #nav{display:none!important}
+html.phone .shell{display:block}
+html.phone main{padding:12px 12px calc(108px + env(safe-area-inset-bottom,0px))}
+/* top bar: logo, month, status */
+html.phone .top{flex-wrap:nowrap;gap:8px;padding:calc(8px + env(safe-area-inset-top,0px)) 12px 8px;min-height:0}
+html.phone .top .brand{font-size:0;gap:0;flex:none}
+html.phone .top .brand svg,html.phone .top .brand img{width:34px;height:34px}
+html.phone .top .thm,html.phone .top #undob,html.phone .top #langb,html.phone .top .btn.p{display:none!important}
+html.phone .top .month{margin:0 auto;gap:2px}
+html.phone .top .month b{min-width:0;font-size:16px;white-space:nowrap}
+html.phone .top .month .ib{width:40px;height:40px}
+html.phone .top .sp{display:none}
+html.phone .top #saveb{flex:none;min-height:36px;padding:0 10px;font-size:12px}
+/* content */
+html.phone .card,html.phone section.card{border-radius:16px;padding:16px;margin-bottom:12px}
+html.phone .g2,html.phone .g3{grid-template-columns:minmax(0,1fr)}
+html.phone .hero{grid-template-columns:minmax(0,1fr);padding:16px;border-radius:18px}
+html.phone .hr{grid-template-columns:1fr 1fr}
+html.phone h1{font-size:24px}html.phone h2{font-size:20px}
+html.phone .vh{flex-direction:column;align-items:stretch;gap:10px}
+html.phone input,html.phone select,html.phone textarea{font-size:16px;min-height:48px}
+html.phone .btn{min-height:46px}
+html.phone .vi{position:static;padding:10px;border-radius:16px}
+html.phone .vir{gap:8px}
+html.phone .vir textarea{min-height:48px;max-height:96px}
+html.phone .tbl{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+/* sheets */
+html.phone .modal{place-items:end stretch;padding:0;background:rgb(0 0 0/.5)}
+html.phone .mbox{max-width:none;width:100%;max-height:92vh;border-radius:22px 22px 0 0!important;padding:20px 16px calc(20px + env(safe-area-inset-bottom,0px))!important;animation:phSheet .26s ease-out;font-size:17px}
+@keyframes phSheet{from{transform:translateY(40px);opacity:.4}to{transform:none;opacity:1}}
+.sheet{display:grid;gap:14px}.sheet .grab{width:44px;height:5px;border-radius:3px;background:#8886;margin:-8px auto 2px}
+.sheet h3{margin:6px 0 0;font-size:15px;opacity:.75;letter-spacing:.06em;text-transform:uppercase}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.mgrid button{display:grid;justify-items:center;gap:4px;padding:12px 4px;border:1px solid var(--rule,#0003);border-radius:14px;background:var(--mist,#f4f4f6);color:var(--ink,#111);font:inherit;cursor:pointer;min-height:84px;align-content:center;-webkit-tap-highlight-color:transparent}
+.mgrid button span{font-size:24px;line-height:1}.mgrid button b{font-size:12.5px;font-weight:600;line-height:1.15;text-align:center}
+.mgrid button[aria-current]{border-color:var(--g,#0052a3);box-shadow:0 0 0 2px var(--g,#0052a3) inset}
+.sheet .themes{grid-template-columns:repeat(2,1fr)}.sheet .ttile span:last-child{display:none}
+.mact{display:grid;gap:8px}
+/* assistant, toast, desktop pill */
+html.phone .ava{bottom:calc(88px + env(safe-area-inset-bottom,0px))}
+html.phone .ava-handle{bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+html.phone .ava-panel{bottom:calc(8px + env(safe-area-inset-bottom,0px));max-height:calc(100vh - 80px)}
+html.phone .toast{bottom:calc(92px + env(safe-area-inset-bottom,0px));max-width:calc(100vw - 24px)}
+html.deskphone #deskpill{display:block;position:fixed;left:12px;bottom:12px;z-index:60;border:0;border-radius:999px;padding:12px 18px;background:#0b0c0e;color:#fff;font:600 15px Inter,sans-serif;box-shadow:0 6px 20px #0006}
+.laysel .row{gap:8px}
+html.phone .vir{flex-wrap:nowrap;align-items:center}
+html.phone .vir textarea{flex:1 1 auto;min-width:0;height:48px;min-height:48px;padding:12px;font-size:15px;line-height:1.25;resize:none}
+html.phone .vir textarea::placeholder{font-size:13.5px}
+html.phone .vir .btn{flex:none;min-width:48px;padding:0 12px}
+html.phone .vi{display:grid;gap:8px}
+html.phone .vi .vir .btn:not(.mic){font-size:14px}
+html.phone .top .month b{padding:0 8px}
+html.phone .top .month .ib{width:38px;height:38px}
+html.phone .note,html.phone .welcome,html.phone .vh+.mute{font-size:14px}
+html.phone .edrow,html.phone .vh .row{justify-content:flex-end}
+html.phone .edrow .btn{min-height:40px;font-size:14px}
+.sheet .themes{display:flex;overflow-x:auto;gap:8px;padding-bottom:4px;-webkit-overflow-scrolling:touch}
+.sheet .ttile{flex:0 0 150px;padding:10px;gap:6px}
+.sheet .ttile b{font-size:15px}
+html.phone,html.phone body{overflow-x:clip;max-width:100vw}
+html.phone .ava-x{right:2px;top:-10px}
+html.phone .vir{flex-wrap:wrap}
+html.phone .vir textarea{flex:1 1 calc(100% - 64px);height:56px;min-height:56px}
+html.phone .vir .btn:not(.mic){flex:1 1 auto;min-height:44px}
+html.phone .vir .btn.rcpt,html.phone .vir [data-a=receipt]{flex:0 0 52px}
+html.phone .card .ch{flex-wrap:wrap;gap:8px}
+html.phone .card .ch h2{flex:1 0 100%}
+html.phone .card .ch .btn{min-height:40px;font-size:14px;padding:0 12px}

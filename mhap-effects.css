@@ -109,3 +109,11 @@
  .ava .rv-mask{animation:mhMaskRise .55s .35s cubic-bezier(.2,1.3,.4,1) both}
  @keyframes mhMaskRise{0%{opacity:0;transform:translateY(16px) scale(.7) rotate(-8deg)}100%{opacity:1;transform:none}}
 }
+
+/* Donna tree: extra growth steps */
+@keyframes mhTwinkle{from{opacity:.25;transform:scale(.7)}to{opacity:1;transform:scale(1.15)}}
+.tsvg .tgold path{transform-box:fill-box;transform-origin:center}
+.tsvg .tglow{animation:mhBeams 7s ease-in-out infinite alternate}
+.tsvg[data-n="8"] .nesting-doves{display:none}
+.tsvg[data-n="9"] .ndove:nth-child(n+4){display:none}
+@media (prefers-reduced-motion:reduce){.tsvg .tgold path{animation:none!important}.tsvg .tglow{animation:none!important}}

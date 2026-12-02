@@ -53,3 +53,10 @@ https://bridgecitysites.github.io/Financial-tracker/
 - Sources live in `assets/` (`avatars`, `ranks/aniki`, `ranks/prio`, `ranks/prio-gifts`, `tree`, `tree/fruits-of-spirit` as SVG; `sounds` as MP3). `assets/cursors-alt/` keeps the other cursor set (arrow, dove, dagger, pen and mask); the live cursors are in `icons/`.
 - After changing any SVG, run `python3 tools/build-art.py`. It rewrites `art.js`, the one file the app loads. Commit both.
 - Motion for the art is in `mhap-effects.css` and targets class names inside the SVGs (`rank-sheen`, `canopy`, `shalom-halo`, `rv-mask` and so on), so keep those names when redrawing.
+
+## December 2 update
+- **Rapho theme**: new fifth look mixing Gear 5 (dark purple and white) with Zoro (dark green and black). It starts in a green Blade form and becomes the purple and white Sun form at rank 6. Own art, sounds, cursors, avatar and rank ladder. Characters are original designs in those colours.
+- **Cursors**: the cursor pack is used for every theme.
+- **Avatar voice**: each message has a read-aloud button, and Setup has a sound test.
+- **Donna Kiclaire**: tidier page, and the mustard seed now grows through 11 steps.
+- **Phone version**: bottom tab bar and More sheet. Setup > Layout lets you choose Auto, Phone or Desktop; a "Phone version" button brings you back.

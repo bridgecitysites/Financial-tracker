@@ -8,10 +8,17 @@ Personal and family finance PWA. Static site on GitHub Pages (serves `main`), Su
 - New text uses `L(en, fr)`; `fr.js` translates older English strings by dictionary and patterns
 - Rank tracking (`src/extra4.js`): `S.rank` holds what each person chose to rank by; `rankStat()` returns 0-1 progress (null = the game's own rules), and each game maps it evenly across its ranks with `rkPos`
 - Art: `assets/**/*.svg` are sources; `python3 tools/build-art.py` packs them into `art.js` (`window.MHAP_ART`, keys `md0-7` medals, `cr0-10` crests, `gf0-10` gifts, `fr0-8` fruits, `tree`, `av-*`). `src/extra5.js` inlines them (`artSvg`, `artMedal`, `artTree`) and holds sounds (`snd`, saved per device in `mhap-snd`), click ripples and the Aniki rank-up / Donna bloom / Prio ceremony effects. Old hand-drawn SVGs remain as fallbacks if `art.js` is missing. Motion is in `mhap-effects.css` and depends on class names inside the SVGs
-- `themes.css` - Aniki (Dota 2), Prio (vampire), Donna Kiclaire (faith); selected by `html[data-mode]`
+- `themes.css` - Aniki (Dota 2), Prio (vampire), Donna Kiclaire (faith), Rapho (Gear 5 purple/white + Zoro green/black); selected by `html[data-mode]`
 - `icons/cursor-*.svg` are the sources for the theme cursors; run `python3 tests/cursors.py` to regenerate the 32x32 PNGs. The hotspot is set in `themes.css` (`url(...) x y`)
 - `sw.js` - bump `CACHE` on every release; add new static files to `SHELL`
 - `supabase/functions/ai/index.ts` - changes only go live when the owner redeploys it in the Supabase dashboard (update the existing `ai` function's code)
+
+- Voice (`src/extra6.js`): `say()` picks a voice, splits into sentences, keeps Chrome speech alive; every avatar message has a read button (`A.avread`); Setup has a test button (`avtest`)
+- Phone (`src/extra7.js`, `phone.css`): `html.phone` shows the bottom tab bar and More sheet; `LAY` in `mhap-layout` is auto/phone/desktop (Setup > Layout); on a phone forced to desktop a "Phone version" pill (`#deskpill`) returns
+- Donna tree: 11 stages in `TREE`; blessing keys `tree0`..`tree10`, so tests pre-set them in `mhap-bless-<uid>`
+- Rapho (`src/extra8.js`): Blade form (ranks 0-5, green/black) then Sun form (rank 6+, purple/white), `html.rp-sun`; art made by `python3 tools/make-rapho-art.py` then `build-art.py`; sounds `assets/sounds/rapho-*.mp3`. Characters are original, not Luffy or Zoro
+- Cursors: the pack's cursors are in `assets/cursors/`; the earlier set is kept in `assets/cursors-old/`
+- Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone)
 
 ## Secrets
 - `config.js` holds only the Supabase URL and publishable key. Never commit the secret key, service_role key, database password or AI keys; AI keys live in Edge Function secrets
