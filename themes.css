@@ -753,3 +753,11 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 :root[data-mode=rapho] .rph .medal b{font-family:Bungee,Rubik,sans-serif;font-size:21px;letter-spacing:.02em;color:#fff}
 :root[data-mode=rapho] .coin{background:radial-gradient(circle at 35% 30%,#fff,#c9b2ff 60%,#7c3aed)!important;box-shadow:0 0 6px #c9b2ff88}
 :root[data-mode=rapho] .hn,:root[data-mode=rapho] .hud .gold{color:#f3edff;text-shadow:0 2px 0 #000}
+
+/* Pack cursors everywhere in each theme (cards, rows and custom controls that set their own pointer) */
+:root[data-mode=aniki] *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-aniki.png) 1 1,auto}
+:root[data-mode=prio]:not(.v-reveal) *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-prio.png) 1 1,auto}
+:root[data-mode=prio].v-reveal *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-prio-r.png) 1 1,auto}
+:root[data-mode=donna] *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-donna.png) 1 1,auto}
+:root[data-mode=rapho]:not(.rp-sun) *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-rapho.png) 1 1,auto}
+:root[data-mode=rapho].rp-sun *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-rapho-sun.png) 1 1,auto}
