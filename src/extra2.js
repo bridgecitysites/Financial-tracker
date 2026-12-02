@@ -1,5 +1,5 @@
 /* ---------- greeting name, avatars, edit mode, Prio emblems ---------- */
-const greetName=()=>{let g='';try{g=localStorage.getItem('mhap-greet')||''}catch(e){}return g.trim()||L('Pastor Shamma','Pasteur Shamma')};
+const greetName=()=>{let g='';try{g=localStorage.getItem('mhap-greet')||''}catch(e){}g=g.trim();if(/^(Pastor|Pasteur) Shamma$/.test(g))g='';return g||L('Pastor Shammah','Pasteur Shammah')};
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-greet'))return;try{localStorage.setItem('mhap-greet',el.value.trim())}catch(x){}toast(L('Greeting updated.','Salutation mise à jour.'));render()});
 
 /* original line-art emblems (24×24, stroke = currentColor) */
@@ -45,7 +45,7 @@ const AVATARS={
  donna:{name:'Shalom',tag:['Your dove of peace','Votre colombe de paix'],voice:{rate:.88,pitch:1.05},
   persona:'You are Shalom, a gentle white dove carrying an olive branch, a Christian companion who helps the user (you may call them by the greeting name given below) with money. The reader may be older and not used to technology: use short, warm, plain sentences, one idea at a time, no jargon (explain any money word simply), and always state the key number clearly. When it truly fits, you may add one short Bible verse, quoted word for word from the King James Version (in French, the Louis Segond 1910) with its reference. Never invent or paraphrase a verse as a quote. Encourage good stewardship, generosity and peace; never guilt.',
   sugg:[['Can I afford a $3,000 ring by June?','Puis-je m’offrir une bague de 3 000 $ d’ici juin?'],['How much did I give to church this month?','Combien ai-je donné à l’église ce mois-ci?'],['How is my money doing this month?','Comment va mon argent ce mois-ci?']]}};
-const avc=()=>AVATARS[curTheme()]||AVATARS.day;
+const avc=()=>AVATARS[avKey()]||AVATARS[curTheme()]||AVATARS.day;
 let AVS={tucked:false,open:false,chat:[],busy:false,speak:true,lastTheme:'',greeted:false};
 try{AVS.tucked=localStorage.getItem('mhap-av-tuck')==='1';AVS.speak=localStorage.getItem('mhap-av-speak')!=='0'}catch(e){}
 function avEl(){let w=$('#ava');if(w)return w;w=document.createElement('div');w.id='ava';w.className='ava';w.setAttribute('data-notr','');w.hidden=true;
@@ -53,7 +53,7 @@ function avEl(){let w=$('#ava');if(w)return w;w=document.createElement('div');w.
  <section class="ava-panel" role="dialog" hidden><header class="ava-head"><span class="ava-face"></span><div><b class="ava-n"></b><small class="ava-t"></small></div><button class="ava-ib" data-a="avspeak"></button><button class="ava-ib" data-a="avclose">✕</button></header><div class="ava-log" aria-live="polite"></div><div class="ava-chips"></div><form class="ava-form" data-form="avask"><button type="button" class="ava-mic" data-a="avmic"></button><textarea name="q" rows="1"></textarea><button class="btn p ava-send"></button></form></section>`;document.body.appendChild(w);return w}
 function paintAv(){const w=avEl(),a=avc(),m=curTheme();const show=mode==='db';w.hidden=!show;if(!show)return;
  w.classList.toggle('tucked',AVS.tucked);w.classList.toggle('open',AVS.open);w.dataset.t=m;
- if(AVS.lastTheme!==m){AVS.lastTheme=m;$('.ava-btn',w).innerHTML=AVSVG[m]||AVSVG.day;$('.ava-face',w).innerHTML=AVSVG[m]||AVSVG.day;if(AVS.chat.length)AVS.chat.push({role:'note',content:L(`${a.name} takes over.`,`${a.name} prend le relais.`)})}
+ const ak=avKey();if(AVS.lastTheme!==ak){const was=AVS.lastTheme;AVS.lastTheme=ak;$('.ava-btn',w).innerHTML=AVSVG[ak]||AVSVG.day;$('.ava-face',w).innerHTML=AVSVG[ak]||AVSVG.day;if(was&&AVS.chat.length&&was.split('prio').length===2&&ak.split('prio').length===2)AVS.chat.push({role:'note',content:L('The tray falls. He was never a servant.','Le plateau tombe. Il n’a jamais été un serviteur.')});if(AVS.chat.length)AVS.chat.push({role:'note',content:L(`${a.name} takes over.`,`${a.name} prend le relais.`)})}
  $('.ava-btn',w).setAttribute('aria-label',L(`Talk to ${a.name}, your money assistant`,`Parler à ${a.name}, votre assistant financier`));
  $('.ava-x',w).setAttribute('aria-label',L('Tuck to the side','Ranger sur le côté'));$('.ava-x',w).title=L('Tuck to the side','Ranger sur le côté');
  $('.ava-handle',w).setAttribute('aria-label',L(`Show ${a.name}`,`Afficher ${a.name}`));$('.ava-handle',w).title=L(`Show ${a.name}`,`Afficher ${a.name}`);
@@ -71,7 +71,7 @@ function avHello(){const m=curTheme(),st=mStats(SEL),left=leftToSpend(SEL);const
  const base={day:L(`Hi! I’m Penny. Ask me anything about your money: what you spent, what’s coming, or what you can afford.`,`Bonjour! Je suis Penny. Posez-moi n’importe quelle question sur votre argent : vos dépenses, ce qui s’en vient ou ce que vous pouvez vous offrir.`),
   night:L(`Sentinel online. ${f0(left)} left to spend this month. Awaiting orders.`,`Sentinelle en ligne. ${f0(left)} à dépenser ce mois-ci. J’attends vos ordres.`),
   aniki:L(`Courier here, bags full. Your GPM this month is ${f2(st.inc/Math.max(1,DAY*1440))}. What item are we farming for?`,`Le Courier est là, sacoches pleines. Votre GPM ce mois-ci : ${f2(st.inc/Math.max(1,DAY*1440))}. On farme pour quel objet?`),
-  prio:L(`Tape’s rolling. Session ${ROMAN[Math.min(13,new Date().getMonth())]}. Tell me about the money, and this time, the truth.`,`La bande tourne. Séance ${ROMAN[Math.min(13,new Date().getMonth())]}. Parlez-moi de l’argent, et cette fois, la vérité.`),
+  prio:avKey()==='prioR'?L(`Let’s drop the act, shall we? I kept your books as Rashid; I’ll keep them now as myself. Your notes for ${mLab(SEL,{month:'long'})} are ready.`,`Laissons tomber le rôle, voulez-vous? J’ai tenu vos comptes en tant que Rashid; je les tiendrai maintenant en mon nom. Vos notes pour ${mLab(SEL,{month:'long'})} sont prêtes.`):L(`Good evening. The tea is poured, the curtains are drawn, and the household accounts are in order. ${f0(left)} remains for ${mLab(SEL,{month:'long'})}. How may I help?`,`Bonsoir. Le thé est servi, les rideaux sont tirés et les comptes de la maison sont en ordre. Il reste ${f0(left)} pour ${mLab(SEL,{month:'long'})}. Comment puis-je vous aider?`),
   donna:L(`Peace be with you, ${g}. I’m Shalom. Ask me anything about your money, and I will answer simply.`,`Que la paix soit avec vous, ${g}. Je suis Shalom. Posez-moi vos questions sur votre argent, je répondrai simplement.`)};return base[m]||base.day}
 A.avtuck=()=>{AVS.tucked=true;AVS.open=false;try{localStorage.setItem('mhap-av-tuck','1')}catch(e){}paintAv()};
 A.avshow=()=>{AVS.tucked=false;try{localStorage.setItem('mhap-av-tuck','0')}catch(e){}paintAv()};
@@ -96,7 +96,7 @@ async function avAsk(q){q=String(q||'').trim();if(!q||AVS.busy)return;const ta=$
  try{const r=await AI(hist,{cache:false,max:900});last.content=String((r&&r.text)||'').replace(/<think>[\s\S]*?<\/think>/g,'').trim()||avLocal(q)}
  catch(e){const c=e&&e.code;if(c==='not_granted'||c==='sampling_disabled')AI=null;last.content=c==='rate_limited'?L('Every AI service is busy right now. ','Tous les services d’IA sont occupés. ')+avLocal(q):avLocal(q)}
  last.pending=false;AVS.busy=false;paintAv();avSay(last.content)}
-function avGreet(){if(AVS.greeted||AVS.tucked||mode!=='db')return;AVS.greeted=true;setTimeout(()=>{const b=$('#ava .ava-bub');if(!b||AVS.open)return;b.textContent=L(`Hi! I’m ${avc().name}. Tap me to ask about your money.`,`Bonjour! Je suis ${avc().name}. Touchez-moi pour poser une question sur votre argent.`);setTimeout(()=>{b.textContent=''},6000)},1500)}
+function avGreet(){if(AVS.greeted||AVS.tucked||mode!=='db')return;AVS.greeted=true;setTimeout(()=>{const b=$('#ava .ava-bub');if(!b||AVS.open||!$('#modal').hidden)return;b.textContent=L(`Hi! I’m ${avc().name}. Tap me to ask about your money.`,`Bonjour! Je suis ${avc().name}. Touchez-moi pour poser une question sur votre argent.`);setTimeout(()=>{b.textContent=''},6000)},1500)}
 
 /* ---------- edit mode: rename anything by tapping it ---------- */
 UI.editing=false;

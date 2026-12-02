@@ -44,3 +44,5 @@ https://bridgecitysites.github.io/Financial-tracker/
 - **Monthly recap**, **CSV export**, **print / save as PDF**, **split a purchase**, **kids' allowance and chores** (Family), **savings challenges** (Goals).
 - **Floating assistant** for each theme (Penny, Sentinel, Courier, Tape 1973, Shalom): tap to ask about your money by voice or text, it answers aloud; tap › to tuck it into the screen edge.
 - **Edit names** button on most pages: tap any category, account, goal, bill or family name to rename or change it.
+- **Theme games:** Aniki ranks you from Herald to Immortal by savings rate (with reliable and unreliable gold, and buyback). Prio ages your vampire from Fledgling to the Mother by good money habits, unlocking powers, and the familiar Rashid reveals who he really is at 500 years. Donna Kiclaire grows a mustard seed into a great tree as you save, with nine fruits of the Spirit that each open a Bible verse in your verse book.
+- **Theme cursors:** a steel gauntlet arrow (Aniki), Rashid with his tray (Prio), a brown hand pointing down from a white robe (Donna Kiclaire).
