@@ -599,3 +599,23 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
  .rk-lad li b{font-size:.74em;line-height:1.15}
  .rk-pic{width:44px;height:44px}.rk-pic .vsig{width:36px;height:44px}
 }
+/* ---------- Art pack sizing (art in assets/, packed into art.js; motion lives in mhap-effects.css) ---------- */
+.vsig{width:84px;height:84px}
+.cer .vsig{width:128px;height:128px}
+.rk-pic .vsig{width:52px;height:52px}
+.powers .pwi.pwm{width:30px;height:30px;color:inherit;filter:none}
+.powers li:not(.on) .pwi.pwm{filter:grayscale(1) brightness(.6);opacity:.55}
+.fruitb{gap:8px}
+.seed .tree{overflow:hidden;border-radius:14px}
+.seed .tree svg.tsvg{width:100%;height:auto;max-width:720px;margin:0 auto;display:block;overflow:hidden;border-radius:14px;background:none}
+@media (max-width:600px){.seed .tree svg.tsvg{height:auto}}
+.rk-pic .tsvg{border-radius:10px}
+.celdove svg,.ava-face svg{width:100%;height:100%}
+.sndset{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin:6px 0}
+.sndc,.sndv{display:inline-flex;gap:8px;align-items:center;font-weight:600}
+.sndv input{width:140px}
+@media (max-width:760px){.vsig{width:72px;height:72px}.rk-pic .vsig{width:40px;height:40px}}
+:root[data-mode=aniki] .rk-pic,:root[data-mode=prio] .rk-pic{width:58px;height:58px}
+:root[data-mode=aniki] .rk-lad li,:root[data-mode=prio] .rk-lad li{grid-template-columns:58px 1fr}
+:root[data-mode=prio] .rk-pic .vsig{width:54px;height:54px}
+.seed .tree{border:0;background:none;padding:0}

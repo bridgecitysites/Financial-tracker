@@ -75,7 +75,7 @@ function avHello(){const m=curTheme(),st=mStats(SEL),left=leftToSpend(SEL);const
   donna:L(`Peace be with you, ${g}. I’m Shalom. Ask me anything about your money, and I will answer simply.`,`Que la paix soit avec vous, ${g}. Je suis Shalom. Posez-moi vos questions sur votre argent, je répondrai simplement.`)};return base[m]||base.day}
 A.avtuck=()=>{AVS.tucked=true;AVS.open=false;try{localStorage.setItem('mhap-av-tuck','1')}catch(e){}paintAv()};
 A.avshow=()=>{AVS.tucked=false;try{localStorage.setItem('mhap-av-tuck','0')}catch(e){}paintAv()};
-A.avopen=()=>{AVS.open=true;paintAv();setTimeout(()=>{const t=$('#ava textarea');if(t)t.focus()},50)};
+A.avopen=()=>{if(!AVS.open&&(isT('night')||isT('prio')))snd(isT('night')?'drone-ping':'prio-tape-click');AVS.open=true;paintAv();setTimeout(()=>{const t=$('#ava textarea');if(t)t.focus()},50)};
 A.avclose=()=>{AVS.open=false;if('speechSynthesis' in window)speechSynthesis.cancel();paintAv()};
 A.avspeak=()=>{AVS.speak=!AVS.speak;try{localStorage.setItem('mhap-av-speak',AVS.speak?'1':'0')}catch(e){}if(!AVS.speak&&'speechSynthesis' in window)speechSynthesis.cancel();paintAv()};
 A.avq=el=>avAsk(el.textContent);

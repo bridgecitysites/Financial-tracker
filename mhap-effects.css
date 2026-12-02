@@ -1,0 +1,111 @@
+/* ===== MHAP art pack v9: badge, avatar, tree and cursor effects =====
+   Every animation lives inside prefers-reduced-motion: no-preference, so a "reduce motion" setting shows still art. */
+.pwi.pwm{width:28px;height:28px}
+.fruitb i.fsvg{width:30px;height:30px;border-radius:50%;background:none;box-shadow:none;display:inline-block;flex:none}
+.fruitb i.fsvg svg{width:100%;height:100%;display:block}
+.fruitb:not(.on) i.fsvg{filter:grayscale(1);opacity:.5}
+.fruitb.on i.fsvg{background:none;box-shadow:none}
+.tsvg .fruit svg{overflow:visible}
+.crip{position:fixed;z-index:9999;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;pointer-events:none;border:2px solid var(--crip,#e8c25a);opacity:0}
+.amen-bloom{position:fixed;inset:0;z-index:9998;pointer-events:none;background:radial-gradient(circle at 50% 42%,#fff6c8cc 0,#e8b93155 28%,transparent 60%);opacity:0}
+
+@media (prefers-reduced-motion: no-preference){
+ /* ---------- Aniki: metal light-sweep on the active medal, flame, glow, rank-up burst ---------- */
+ .mhap-medal .sheen-bar{transform-box:view-box}
+ :is(.medal,.rk-lad li.cur) .mhap-medal .rank-sheen{animation:mhSheen 3.8s cubic-bezier(.45,0,.25,1) infinite} /* timing from EffectCraft comp medal-immortal-sweep */
+ @keyframes mhSheen{0%,55%{transform:translateX(0)}83%,100%{transform:translateX(92px)}}
+ :is(.medal,.rk-lad li.cur) .mhap-medal .rank-glow{animation:mhGlow 2.6s ease-in-out infinite;transform-origin:32px 32px}
+ @keyframes mhGlow{50%{opacity:.45;transform:scale(1.06)}}
+ .mhap-medal .immortal-flame{animation:mhFlick .9s ease-in-out infinite alternate}
+ @keyframes mhFlick{0%{transform:scale(1,1) skewX(0)}30%{transform:scale(.96,1.06) skewX(2deg)}60%{transform:scale(1.03,.97) skewX(-2deg)}100%{transform:scale(.98,1.04) skewX(1deg);filter:brightness(1.15)}}
+ .medal{position:relative}
+ .medal.fx-rankup>svg{animation:mhForge .9s cubic-bezier(.3,.7,.4,1)} /* EffectCraft: scale 88-107-100 over .43 s, glow 1.4 -> .6 */
+ @keyframes mhForge{0%{transform:scale(.88) rotate(-6deg);filter:brightness(2.2)}26%{transform:scale(1.07) rotate(1deg);filter:brightness(1.6)}48%{transform:scale(1);filter:brightness(1.15)}100%{transform:none;filter:none}}
+ .medal.fx-rankup::before{content:"";position:absolute;left:39px;top:46px;width:12px;height:12px;margin:-6px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle,#fff8d0,#f2c94c 40%,transparent 70%);box-shadow:0 0 0 0 #f2c94c88;animation:mhBurst 1.1s ease-out forwards}
+ @keyframes mhBurst{0%{transform:scale(1);opacity:1}100%{transform:scale(14);opacity:0}}
+ .medal.fx-rankup::after{content:"";position:absolute;left:39px;top:46px;width:4px;height:4px;pointer-events:none;border-radius:50%;
+  box-shadow:18px -22px 0 #ffd257,-20px -18px 0 #fff0a8,26px 6px 0 #ff9a3c,-26px 8px 0 #ffd257,6px -30px 0 #fff,-8px 28px 0 #ff9a3c,22px 24px 0 #fff0a8,-24px -4px 0 #fff;
+  animation:mhSpark .9s ease-out forwards}
+ @keyframes mhSpark{0%{transform:scale(.2);opacity:1}100%{transform:scale(1.9);opacity:0}}
+ /* courier wing flutter: speeds up the existing wing layer */
+ .ava[data-t=aniki] .wing{animation-duration:.9s}
+ /* combat gold popups: Radiant green for gains, Dire red for losses */
+ :root[data-mode=aniki] .gp{color:#7CCB63;text-shadow:0 2px 0 #08240a,0 0 10px #4A9E38aa;animation:mhPop 1.5s cubic-bezier(.2,.8,.2,1) forwards}
+ :root[data-mode=aniki] .gp.out{color:#ff6a5a;text-shadow:0 2px 0 #3a0604,0 0 10px #A8322Daa}
+ @keyframes mhPop{0%{opacity:0;transform:translateY(24px) scale(.6)}14%{opacity:1;transform:translateY(0) scale(1.18)}24%{transform:scale(1)}100%{opacity:0;transform:translateY(-120px) scale(.95)}}
+ /* banner slam */
+ .ann{animation:mhSlam 2.3s cubic-bezier(.2,.8,.2,1) forwards}
+ @keyframes mhSlam{0%{opacity:0;transform:translateX(-50%) scale(2.6)}4%{opacity:1}7%{transform:translateX(-50%) scale(.94)}9%{transform:translateX(calc(-50% + 5px)) translateY(3px) scale(.98)}11%{transform:translateX(calc(-50% - 4px)) translateY(-2px) scale(1.01)}13%{transform:translateX(calc(-50% + 2px)) scale(1.02)}16%{transform:translateX(calc(-50% - 1px)) scale(1.005)}18%{transform:translateX(-50%) scale(1)}80%{opacity:1}100%{opacity:0;transform:translateX(-50%) scale(1.04)}} /* EffectCraft aniki-banner-slam */
+
+ /* ---------- Prio: candlelight glint and crimson pulse on active crests and gifts ---------- */
+ .mhap-crest .crest-glint{animation:mhGlint 3.4s ease-in-out infinite}
+ @keyframes mhGlint{0%,100%{opacity:.25}40%{opacity:1}55%{opacity:.55}70%{opacity:.9}}
+ :is(.bl-top,.rk-lad li.cur,.cer) .vsig{animation:mhCrim 2.8s ease-in-out infinite}
+ @keyframes mhCrim{50%{filter:drop-shadow(0 6px 14px #000c) drop-shadow(0 0 18px #e0283fcc)}}
+ .powers li.on .pwm{animation:mhCandle 3.2s ease-in-out infinite}
+ .powers li.on:nth-child(2n) .pwm{animation-delay:-1.1s}
+ @keyframes mhCandle{0%,100%{filter:drop-shadow(0 0 4px #e0283f88)}9%{filter:drop-shadow(0 0 7px #ffb04a) brightness(1.08)}14%{filter:drop-shadow(0 0 5px #e0283faa)}31%{filter:drop-shadow(0 0 9px #ffb04a) brightness(1.12)}38%{filter:drop-shadow(0 0 6px #ff8a3a)}52%{filter:drop-shadow(0 0 10px #ffc070) brightness(1.14)}58%{filter:drop-shadow(0 0 5px #e0283f)}77%{filter:drop-shadow(0 0 8px #ffb04a) brightness(1.1)}84%{filter:drop-shadow(0 0 4px #e0283f99)}} /* EffectCraft crest-candles-flicker */
+ /* the reveal: lights cut to crimson, then the new figure snaps forward */
+ .cer-rv{position:relative;animation:mhCut 1.6s ease-out both}
+ @keyframes mhCut{0%{background:#000;box-shadow:inset 0 0 0 999px #000}35%{background:#3a0208;box-shadow:inset 0 0 60px #b3122b}100%{background:transparent;box-shadow:none}}
+ .cer-rv svg{animation:mhSnap .5s .55s cubic-bezier(.2,1.4,.4,1) both}
+ @keyframes mhSnap{0%{transform:scale(.55) translateY(14px);opacity:0}100%{transform:none;opacity:1}}
+ /* shadow-puppet stage: a bat silhouette drifts across the blood card */
+ :root[data-mode=prio] .blood{position:relative;overflow:hidden}
+ :root[data-mode=prio] .blood::after{content:"";position:absolute;top:10px;left:-60px;width:44px;height:20px;pointer-events:none;opacity:.35;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 20'%3E%3Cpath d='M22 6c1-3 2-3 3 0 4-3 10-4 19-2-5 2-7 6-8 10-2-3-5-3-7 0-1-3-3-4-5-3-2-1-4 0-5 3-2-3-5-3-7 0C11 10 9 6 4 4c9-2 15-1 18 2z' fill='%23000'/%3E%3C/svg%3E") no-repeat center/contain;
+  filter:drop-shadow(0 0 6px #b3122b);animation:mhBat 14s linear infinite}
+ @keyframes mhBat{0%{transform:translate(0,0) scale(.8)}25%{transform:translate(30vw,14px) scale(1)}50%{transform:translate(60vw,-4px) scale(.9)}100%{transform:translate(110vw,10px) scale(.8)}}
+
+ /* ---------- Donna: sunbeams, leaf sway, nesting doves, halo bloom, Shalom ---------- */
+ .tsvg .sunbeams{animation:mhBeams 14s ease-in-out infinite alternate,mhRays 4s ease-in-out infinite} /* EffectCraft tree-stage5-light */
+ @keyframes mhRays{0%,100%{filter:brightness(1)}50%{filter:brightness(1.18)}}
+ @keyframes mhBeams{from{transform:rotate(-3deg);opacity:.75}to{transform:rotate(3deg);opacity:1}}
+ .tsvg .canopy{animation:mhSway 6s ease-in-out infinite alternate}
+ @keyframes mhSway{from{transform:rotate(-.8deg)}to{transform:rotate(.9deg)}}
+ .tsvg .ndove{animation:mhNest 2.6s ease-in-out infinite}
+ @keyframes mhNest{0%,100%{transform:translateY(0)}20%{transform:translateY(-2.5px)}35%{transform:translateY(0)}}
+ .ava .shalom-halo{animation:mhHalo 40s linear infinite,mhHaloBreath 3s ease-in-out infinite} /* EffectCraft donna-shalom-halo */
+ @keyframes mhHaloBreath{0%,100%{opacity:.85}50%{opacity:1}}
+ @keyframes mhHalo{to{transform:rotate(360deg)}}
+ .ava[data-t=donna] .ava-btn svg{animation:mhBob 3s ease-in-out infinite}
+ @keyframes mhBob{50%{transform:translateY(-3px) rotate(-1.5deg)}}
+ .amen-bloom.go{animation:mhBloom 1.6s ease-out forwards}
+ @keyframes mhBloom{0%{opacity:0;transform:scale(.6)}30%{opacity:1}100%{opacity:0;transform:scale(1.25)}}
+ .fruitb.bloom i.fsvg{animation:mhFruit 1.4s ease-out}
+ @keyframes mhFruit{0%{filter:drop-shadow(0 0 0 #e8b931)}40%{transform:scale(1.35);filter:drop-shadow(0 0 12px #e8b931)}100%{transform:none;filter:none}}
+
+ /* ---------- Penny and Sentinel ---------- */
+ .ava .penny-eyes{animation:mhBlink 5.5s infinite;transform-origin:60px 52px}
+ @keyframes mhBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.1)}}
+ .ava.talk .mouth.m2{animation:mhTalk2 .25s ease-in-out infinite alternate}
+ @keyframes mhTalk2{to{transform:scaleY(.4);transform-origin:60px 74px}}
+ .ava .sentinel-antennae{animation:mhAnt 2.4s ease-in-out infinite;transform-origin:60px 40px}
+ @keyframes mhAnt{25%{transform:rotate(-4deg)}75%{transform:rotate(4deg)}}
+ .ava .skyline rect[width="1.6"]{animation:mhWin 3s steps(2) infinite}
+ .ava .skyline rect[width="1.6"]:nth-of-type(3n){animation-delay:-1.3s}
+ @keyframes mhWin{50%{opacity:.25}}
+
+ /* ---------- cursor click ripples ---------- */
+ :root[data-mode=aniki]{--crip:#e2b04a}
+ :root[data-mode=prio]{--crip:#d4af37}
+ :root[data-mode=donna]{--crip:#e8b931}
+ .crip{animation:mhRip .55s ease-out forwards}
+ :root[data-mode=prio] .crip{border-color:#d4af37;box-shadow:0 0 0 2px #6e0d19aa inset}
+ @keyframes mhRip{0%{opacity:.95;transform:scale(.2)}100%{opacity:0;transform:scale(1.5)}}
+
+ /* ---------- Prio: Rashid, and the reveal (timings from the EffectCraft comp prio-rashid-reveal) ---------- */
+ .ava .candle-glow{animation:mhCandleGlow 2.6s ease-in-out infinite}
+ @keyframes mhCandleGlow{0%,100%{opacity:1}17%{opacity:.82}29%{opacity:.97}46%{opacity:.86}63%{opacity:1}81%{opacity:.88}}
+ .ava .rashid-tray{animation:mhTrayBreath 4.2s ease-in-out infinite}
+ @keyframes mhTrayBreath{50%{transform:translateY(-1px)}}
+ .ava .reveal-spot{animation:mhSpotOn .5s .1s ease-out both}
+ @keyframes mhSpotOn{0%{opacity:0}40%{opacity:1.2}100%{opacity:1}}
+ .ava .rv-tray{animation:mhTrayFall .75s .05s cubic-bezier(.55,0,.8,.3) both}
+ @keyframes mhTrayFall{0%{transform:translate(-6px,-12px) rotate(-24deg)}100%{transform:none}}
+ .ava .rv-splash{animation:mhSplash .45s .55s ease-out both}
+ @keyframes mhSplash{0%{opacity:0;transform:scale(.2)}100%{opacity:1;transform:none}}
+ .ava .rv-mask{animation:mhMaskRise .55s .35s cubic-bezier(.2,1.3,.4,1) both}
+ @keyframes mhMaskRise{0%{opacity:0;transform:translateY(16px) scale(.7) rotate(-8deg)}100%{opacity:1;transform:none}}
+}

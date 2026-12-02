@@ -6,7 +6,7 @@ U='file://'+ROOT+'/index.html'
 async def closeall(pg):
     for _ in range(4):
         if await pg.is_hidden('#modal'):return
-        await pg.click('#modal [data-a=close]');await pg.wait_for_timeout(300)
+        await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click();await pg.wait_for_timeout(300)
 async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])

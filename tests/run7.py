@@ -22,7 +22,7 @@ async def main():
         # Prio: first visit shows the Dark Gift ceremony
         await pg.select_option('#themesel','prio');await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(2400)
         print('prio ceremony:',(await pg.inner_text('#modal'))[:160].replace('\n',' | '));await pg.screenshot(path='n_prio_cer.png')
-        await pg.click('#modal [data-a=close]');await pg.wait_for_timeout(500)
+        await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click();await pg.wait_for_timeout(500)
         await pg.screenshot(path='n_prio_dash.png',full_page=True)
         print('prio avatar:',await pg.get_attribute('.ava-btn','aria-label'))
         # fund two goals -> 500+ years -> reveal
@@ -31,22 +31,22 @@ async def main():
             await pg.click('[data-a=addgoal]');await pg.fill('form[data-form=goal] input[name=name]',nm);await pg.fill('form[data-form=goal] input[name=target]','100');await pg.fill('form[data-form=goal] input[name=saved]','100');await pg.click('form[data-form=goal] button.p');await pg.wait_for_timeout(500)
             await pg.wait_for_timeout(700)
             if not await pg.is_hidden('#modal'):
-                print('ceremony after',nm,':',(await pg.inner_text('#modal'))[:300].replace('\n',' | '));await pg.screenshot(path=f'n_prio_cer_{nm}.png');await pg.click('#modal [data-a=close]');await pg.wait_for_timeout(300)
+                print('ceremony after',nm,':',(await pg.inner_text('#modal'))[:300].replace('\n',' | '));await pg.screenshot(path=f'n_prio_cer_{nm}.png');await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click();await pg.wait_for_timeout(300)
         await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(1600)
         print('avatar now:',await pg.get_attribute('.ava-btn','aria-label'),'| cursor:',(await pg.evaluate("getComputedStyle(document.body).cursor"))[:50])
         # Donna
         await pg.select_option('#themesel','donna');await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(2000)
         print('donna intro:',(await pg.inner_text('#modal'))[:200].replace('\n',' | '));await pg.screenshot(path='n_donna_intro.png')
-        await pg.click('#modal [data-a=close]');await pg.wait_for_timeout(400)
+        await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click();await pg.wait_for_timeout(400)
         print('greeting:',await pg.inner_text('.verse .greet'))
         await pg.screenshot(path='n_donna_dash.png',full_page=True)
-        await pg.click('.fruitb >> nth=6');await pg.wait_for_timeout(300);print('faith fruit:',(await pg.inner_text('#modal'))[:200].replace('\n',' | '));await pg.click('#modal [data-a=close]')
-        await pg.click('[data-a=versebook]');await pg.wait_for_timeout(300);print('verse book:',(await pg.inner_text('#modal'))[-120:].replace('\n',' | '));await pg.screenshot(path='n_donna_book.png');await pg.click('#modal [data-a=close]')
+        await pg.click('.fruitb >> nth=6');await pg.wait_for_timeout(300);print('faith fruit:',(await pg.inner_text('#modal'))[:200].replace('\n',' | '));await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click()
+        await pg.click('[data-a=versebook]');await pg.wait_for_timeout(300);print('verse book:',(await pg.inner_text('#modal'))[-120:].replace('\n',' | '));await pg.screenshot(path='n_donna_book.png');await pg.locator('#modal [data-a=close], #modal [data-a=amen]').first.click()
         print('donna cursor:',(await pg.evaluate("getComputedStyle(document.body).cursor"))[:50])
         m=await ctx.new_page();m.on('pageerror',lambda e:errs.append(str(e)));await m.set_viewport_size({'width':390,'height':844})
         for th in ['aniki','prio','donna']:
             await m.goto(U+'#dashboard');await m.evaluate(f"localStorage.setItem('mhap-mode','{th}')");await m.reload();await m.wait_for_timeout(1800)
-            if not await m.is_hidden('#modal'):await m.click('#modal [data-a=close]');await m.wait_for_timeout(300)
+            if not await m.is_hidden('#modal'):await m.locator('#modal [data-a=close], #modal [data-a=amen]').first.click();await m.wait_for_timeout(300)
             print(th,'mobile width',await m.evaluate('document.documentElement.scrollWidth'));await m.screenshot(path=f'n_m_{th}.png',full_page=True)
         await m.evaluate("localStorage.setItem('mhap-lang','fr')");await m.reload();await m.wait_for_timeout(1800)
         print('FR seed:',(await m.inner_text('.seed'))[:160].replace('\n',' | '))
