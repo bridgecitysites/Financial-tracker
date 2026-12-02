@@ -1,1 +1,25 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d8cdb6"/><stop offset=".45" stop-color="#8f8576"/><stop offset="1" stop-color="#3b3630"/></linearGradient></defs><path d="M3 2 L27 15.5 L17 18 L22.5 28.5 L18.6 30.6 L13.2 20 L6.4 26.6 Z" fill="url(#g)" stroke="#050505" stroke-width="1.7" stroke-linejoin="round"/><path d="M5.6 6.2 L22.4 15.6 L15.2 17.4" fill="none" stroke="#f4ecd8" stroke-width="1" stroke-opacity=".75"/><path d="M4.6 5.4 L7.4 23.6" stroke="#2a2622" stroke-width="1"/><path d="M8.6 12.6 l3.4 -1.4 l1.4 3.4 l-3.4 1.4 z" fill="#a8322a" stroke="#f0a088" stroke-width=".6"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 64 64">
+<defs>
+<linearGradient id="m" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e8dcc2"/><stop offset=".35" stop-color="#a89a80"/><stop offset=".7" stop-color="#5e554a"/><stop offset="1" stop-color="#2c2824"/></linearGradient>
+<linearGradient id="c" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7a2620"/><stop offset="1" stop-color="#3a0f0c"/></linearGradient>
+<radialGradient id="r" cx=".35" cy=".35" r=".7"><stop offset="0" stop-color="#ff8a70"/><stop offset=".5" stop-color="#c0302a"/><stop offset="1" stop-color="#4a0c08"/></radialGradient>
+</defs>
+<g transform="translate(-12 1) rotate(-30 20 4)" stroke="#060505" stroke-width="2.2" stroke-linejoin="round">
+<!-- spiked cuff -->
+<path d="M14 47 L44 47 L47 55 L52 53 L49 62 L9 62 L6 53 L11 55 Z" fill="url(#c)"/>
+<path d="M11 55.5 L47 55.5" stroke="#c9a46a" stroke-width="1.4"/>
+<!-- back of the fist -->
+<path d="M14 33 Q14 29 18 29 L42 29 Q47 29 47 34 L47 42 Q47 48 41 48 L18 48 Q13 48 13 42 Z" fill="url(#m)"/>
+<!-- curled fingers: short knuckle plates folded down -->
+<path d="M25 30 Q25 27 28 27 L33 27 Q36 27 36 30 L36 35 Q30.5 37 25 35 Z" fill="url(#m)"/>
+<path d="M36 30.5 Q36 27.5 39 27.5 L43 27.5 Q46 27.5 46 30.5 L46 35 Q41 37 36 35 Z" fill="url(#m)"/>
+<!-- thumb across the front -->
+<path d="M14 36 L7 39 Q5 41.5 7.5 43.5 L15 44 Z" fill="url(#m)"/>
+<!-- index finger, pointing -->
+<path d="M15 33 L15 9 Q15 2.5 20 2.5 Q25 2.5 25 9 L25 33 Z" fill="url(#m)"/>
+<path d="M15 14 L25 14 M15 23 L25 23" stroke-width="1.6"/>
+<path d="M17.2 6.2 Q19 4.4 21.2 4.8" fill="none" stroke="#fff6e0" stroke-width="1.2" stroke-opacity=".85"/>
+<!-- red gem -->
+<path d="M31 37.5 L36 41.5 L31 45.5 L26 41.5 Z" fill="url(#r)" stroke-width="1.6"/>
+</g>
+</svg>

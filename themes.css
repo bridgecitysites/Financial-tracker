@@ -135,8 +135,8 @@
 :root[data-mode=aniki] a{color:#d6a65a}
 :root[data-mode=aniki] .pos{color:#7fb24e}
 /* cursors */
-:root[data-mode=aniki] body{cursor:url(icons/cursor-aniki.png) 3 2,auto}
-:root[data-mode=aniki] :is(a,button,select,summary,[data-a],label.cbx,.ed){cursor:url(icons/cursor-aniki.png) 3 2,pointer}
+:root[data-mode=aniki] body{cursor:url(icons/cursor-aniki.png) 4 2,auto}
+:root[data-mode=aniki] :is(a,button,select,summary,[data-a],label.cbx,.ed){cursor:url(icons/cursor-aniki.png) 4 2,pointer}
 /* match HUD: medal, gold, buyback */
 .hud{grid-template-columns:minmax(0,1.5fr) repeat(4,minmax(0,1fr));align-items:center;gap:14px}
 .hud .medal{display:flex;align-items:center;gap:12px}
