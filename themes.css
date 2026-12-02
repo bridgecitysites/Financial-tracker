@@ -484,3 +484,98 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 :root[data-mode=aniki] :is(.bar i,.stackb i,.stk i,.dot,.lg i,.cb){filter:saturate(.55) brightness(.82)}
 :root[data-mode=aniki] svg[data-ch] :is(path,rect,circle){filter:saturate(.6)}
 .powers small{font-variant:normal!important;letter-spacing:0!important}
+
+/* ---------- Rank menu: what moves my rank, and the ladder beside it ---------- */
+.mbox:has(.rkm){max-width:1000px}
+:root[data-mode=donna] .mbox:has(.rkm){max-width:1040px}
+.rkm{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:18px;align-items:start;--rk:#c9a24a;--rk2:#e5583d;--rkbg:rgba(127,127,127,.12);--fx1:#ffd36a;--fx2:#ff6a2a;--fx3:#a01818;--glow:#ff7a2a}
+.rk-set{display:grid;gap:12px;min-width:0}
+.rk-set h2{margin:0}
+.rk-ms{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.rk-m{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line,#8884);border-radius:10px;cursor:pointer;background:var(--rkbg);transition:border-color .15s,box-shadow .15s}
+.rk-m input{position:absolute;opacity:0;pointer-events:none}
+.rk-m b{display:block}.rk-m small{display:block;opacity:.78;line-height:1.35;margin-top:2px}
+.rk-ic{font-size:1.4em;line-height:1}
+.rk-m:has(input:checked){border-color:var(--rk);box-shadow:0 0 0 2px var(--rk) inset}
+.rk-m:has(input:focus-visible){outline:2px solid var(--rk);outline-offset:2px}
+.rk-opts{display:none;gap:10px;border:1px solid var(--line,#8884);border-radius:10px;padding:10px 12px;margin:0}
+.rk-opts legend{font-weight:700;padding:0 4px}
+.rk-f{display:grid;gap:4px;font-weight:600}
+.rk-own{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.rk-own .rk-chk,.rk-own p{grid-column:1/-1}
+.rk-chk{display:flex;gap:8px;align-items:center}
+.rk-set:has([name=mode][value=goal]:checked) .f-goal{display:grid}
+.rk-set:has([name=mode]:is([value=saved],[value=kept],[value=worth],[value=rate],[value=budget]):checked) .f-top{display:grid}
+.f-top .rk-f{display:none}
+.rk-set:has([value=saved]:checked) .f-saved,.rk-set:has([value=kept]:checked) .f-kept,.rk-set:has([value=worth]:checked) .f-worth,.rk-set:has([value=rate]:checked) .f-rate,.rk-set:has([value=budget]:checked) .f-budget{display:grid}
+.f-goal:has(select option:checked:not([value=""])) .rk-own{display:none}
+.rk-prev{border-left:3px solid var(--rk);padding:2px 0 2px 12px}
+.rk-prev h3{margin:2px 0 6px}
+/* gauge */
+.rkrow{grid-column:1/-1;display:grid;gap:8px;justify-items:start}
+.rkline{width:100%}
+.rkline p{margin:6px 0 0;line-height:1.45}
+.rkg{position:relative;height:12px;border-radius:7px;background:var(--rkbg);overflow:visible;box-shadow:inset 0 1px 2px #0006}
+.rkg i{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,var(--rk),var(--rk2));transition:width .8s ease}
+.rkpace{position:absolute;top:-4px;width:3px;height:20px;margin-left:-1.5px;background:currentColor;border-radius:2px;opacity:.8}
+.medal[data-a],.bl-top[data-a],.tree[data-a]{cursor:pointer}
+.medal[data-a]:hover,.bl-top[data-a]:hover{filter:brightness(1.12)}
+/* ladder */
+.rk-lad{position:sticky;top:0;border-left:1px solid var(--line,#8884);padding-left:16px;max-height:76vh;overflow:auto}
+.rk-lad h3{margin:0}
+.rk-lad ol{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.rk-lad li{display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center;padding:6px;border-radius:10px;opacity:.55}
+.rk-lad li.on{opacity:1}
+.rk-lad li.cur{background:var(--rkbg);box-shadow:0 0 0 2px var(--rk) inset}
+.rk-lad li b{display:block;line-height:1.2}.rk-lad li small{display:block;opacity:.8;line-height:1.3}
+.rk-at{display:block;font-size:.85em;color:var(--rk);margin-top:2px}
+.rk-pic{position:relative;width:64px;height:64px;display:grid;place-items:center}
+.rk-pic>svg{width:100%;height:100%;position:relative;z-index:1}
+.rk-pic .vsig{width:54px;height:64px}
+:root[data-mode=donna] .rk-pic>svg{border-radius:10px;overflow:hidden}
+/* the top rank burns */
+.rk-lad li.apex{opacity:1}
+.rk-lad li.apex .rk-pic>svg{filter:drop-shadow(0 0 6px var(--glow));animation:rkglow 2.4s ease-in-out infinite}
+.rk-fx{position:absolute;inset:-14px -8px -2px;pointer-events:none;z-index:0}
+.rk-fx::before{content:"";position:absolute;inset:0;border-radius:50% 50% 45% 45%/60% 60% 40% 40%;background:radial-gradient(ellipse 45% 60% at 50% 78%,var(--fx1),transparent 70%),radial-gradient(ellipse 60% 75% at 50% 85%,var(--fx2),transparent 72%),radial-gradient(ellipse 75% 90% at 50% 95%,var(--fx3),transparent 75%);filter:blur(3px);animation:rkflame 1.1s ease-in-out infinite alternate;transform-origin:50% 100%}
+.rk-fx b{position:absolute;bottom:10px;width:4px;height:4px;border-radius:50%;background:var(--fx1);box-shadow:0 0 6px var(--fx2);opacity:0;animation:rkember 2.2s linear infinite}
+.rk-fx b:nth-child(1){left:22%;animation-delay:0s}.rk-fx b:nth-child(2){left:42%;animation-delay:.5s}.rk-fx b:nth-child(3){left:60%;animation-delay:1s}.rk-fx b:nth-child(4){left:76%;animation-delay:1.4s}.rk-fx b:nth-child(5){left:34%;animation-delay:1.8s}
+@keyframes rkflame{0%{transform:scale(1,1) skewX(-2deg);opacity:.85}50%{transform:scale(1.04,1.12) skewX(2deg);opacity:1}100%{transform:scale(.97,1.05) skewX(-1deg);opacity:.9}}
+@keyframes rkember{0%{transform:translate(0,0) scale(1);opacity:0}15%{opacity:1}100%{transform:translate(6px,-64px) scale(.3);opacity:0}}
+@keyframes rkglow{50%{filter:drop-shadow(0 0 12px var(--glow))}}
+/* each theme burns its own way */
+:root[data-mode=aniki] .rkm{--rk:#c4473b;--rk2:#e5583d;--rkbg:#1c1d21;--fx1:#ffe08a;--fx2:#ff5a1f;--fx3:#8a120c;--glow:#ff4a1a}
+:root[data-mode=aniki] .rk-m{border-radius:2px;border-color:#34363b}
+:root[data-mode=aniki] .rk-lad{border-color:#34363b}
+:root[data-mode=aniki] .rkrow .rkg,.hud .rkg{--rk:#8c2a22;--rk2:#e5583d}
+:root[data-mode=prio] .rkm{--rk:#d9b56a;--rk2:#b3122b;--rkbg:#1b1416;--fx1:#ffd9a0;--fx2:#d01a36;--fx3:#3a0010;--glow:#d01a36}
+:root[data-mode=prio] .rk-m{border-radius:2px;border-color:#d9b56a44}
+:root[data-mode=prio] .rk-fx::before{animation-duration:1.8s;filter:blur(4px)}
+:root[data-mode=prio] .rk-fx b{background:#ff3050;box-shadow:0 0 6px #b3122b;border-radius:50% 50% 50% 0;transform:rotate(45deg)}
+:root[data-mode=prio] .blood .rkg i,:root[data-mode=prio] .rkm .rkg i{background:linear-gradient(90deg,#5a0a18,#b3122b)}
+:root[data-mode=donna] .rkm{--rk:#c99a00;--rk2:#e8b800;--rkbg:#fff6da;--fx1:#ffffff;--fx2:#ffe066;--fx3:#ffb300;--glow:#ffc400}
+:root[data-mode=donna] .rk-m{border-radius:14px;background:#fffdf5}
+:root[data-mode=donna] .rk-fx::before{background:repeating-conic-gradient(from 0deg at 50% 60%,#fff6c2cc 0 8deg,transparent 8deg 22deg);border-radius:50%;filter:blur(1px);animation:rkrays 14s linear infinite;inset:-4px}
+:root[data-mode=donna] .rk-fx b{background:#ffd23a;box-shadow:0 0 8px #ffb300;width:6px;height:9px;border-radius:50% 50% 50% 50%/70% 70% 30% 30%;bottom:auto;top:-6px;animation:rktongue 1.6s ease-in-out infinite alternate}
+@keyframes rkrays{to{transform:rotate(360deg)}}
+@keyframes rktongue{0%{opacity:.6;transform:scaleY(.8)}100%{opacity:1;transform:scaleY(1.25) translateY(-2px)}}
+:root[data-mode=donna] .seed .rkg i{background:linear-gradient(90deg,#3f7a2a,#7cc04a)}
+@media (max-width:760px){.rkm{grid-template-columns:1fr}.rk-lad{position:static;border-left:0;border-top:1px solid var(--line,#8884);padding:12px 0 0;max-height:none}.rk-lad ol{grid-auto-flow:column;grid-auto-columns:minmax(150px,1fr);overflow-x:auto;padding-bottom:6px}.rk-lad li{grid-template-columns:1fr;justify-items:center;text-align:center}.rk-own{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){.rk-fx::before,.rk-fx b,.rk-lad li.apex .rk-pic>svg{animation:none}}
+.rkm .rk-ic{flex:0 0 1.7em;text-align:center;margin-right:2px}
+.rkline .rklb{font-weight:700}
+.rk-lad ol{gap:4px}
+.rk-lad li{grid-template-columns:48px 1fr;gap:8px;padding:4px 6px}
+.rk-pic{width:48px;height:48px}.rk-pic .vsig{width:40px;height:48px}
+.rk-lad li small{font-size:.82em}
+.rk-lad{max-height:80vh}
+.rk-lad li.apex{position:sticky;bottom:0;z-index:2;background:var(--rkpanel,#fff);box-shadow:0 -10px 14px -6px var(--rkpanel,#fff);padding-top:14px}
+:root[data-mode=aniki] .rkm{--rkpanel:#141518}
+:root[data-mode=prio] .rkm{--rkpanel:#110d0e}
+:root[data-mode=donna] .rkm{--rkpanel:#ffffff}
+@media (max-width:760px){.rk-lad li.apex{position:static;box-shadow:none}}
+/* the tree keeps its whole canopy at any width; the sides continue the sky and ground */
+.tsvg{background:linear-gradient(#dcecff,#fff8e6 85.4%,#d9c3a0 85.4%,#d9c3a0 90%,#8a5a2b 90%)}
+.seed .tree svg.tsvg{width:100%;height:300px}
+@media (max-width:600px){.seed .tree svg.tsvg{height:230px}}
+.seed .tree{overflow:hidden}.seed .tree svg.tsvg{overflow:visible;background:none}
