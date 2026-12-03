@@ -14,7 +14,7 @@ async def run(p,email):
     await pg.fill('input[name=email]',email);await pg.fill('input[name=pw]','password123');await pg.click('form[data-form=signin] button.p');await pg.wait_for_timeout(1000)
     await pg.evaluate("location.hash='family'");await pg.wait_for_timeout(400)
     await pg.fill('form[data-form=famnew] input[name=nick]','Marcus');await pg.click('form[data-form=famnew] button');await pg.wait_for_timeout(900)
-    await pg.evaluate("location.hash='famsettings'");await pg.wait_for_timeout(600)
+    await pg.evaluate("location.hash='setup'");await pg.wait_for_timeout(600)
     n=await pg.evaluate("document.querySelectorAll('#fampeople [data-fname]').length")
     print(email,'name boxes:',n)
     if n:

@@ -1042,3 +1042,6 @@ html[lang^=fr] #view .tbl:has([data-fc]) td:nth-child(3)::before{content:"Budget
 .rpsil .rpclr{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:14px}
 .rpsil .rpclr input{width:18px;height:18px;min-height:0;margin:0;flex:none}
 .rpsil small{display:block}
+/* the family part of Setup (src/extra18.js) */
+.famsec{display:grid;gap:18px;margin:18px 0}
+.famsec-h{margin:6px 0 -6px;font-size:20px}

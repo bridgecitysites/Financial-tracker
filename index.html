@@ -304,7 +304,7 @@ const LIAB=new Set(['credit','loan']),HOLD=new Set(['invest','retire','crypto'])
 const CLASSES=['Canadian equity','US equity','Intl equity','Bonds','Cash','Crypto','Other'];
 const CCOL={'Canadian equity':'#d6452f','US equity':'#2f6fde','Intl equity':'#0fa3b1','Bonds':'#7a5af5','Cash':'#8f9c22','Crypto':'#d9a90f','Other':'#5b6b7a'};
 const CURS=['CAD','USD','EUR','GBP','AUD','NZD','CHF','JPY','INR','MXN'];
-const NAV=[['dashboard','Overview'],['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['family','Family'],['familyview','Family overview'],['famsettings','Family settings'],['cashflow','Cash flow & reports'],['recurring','Recurring & bills'],['goals','Goals'],['debt','Debt payoff'],['invest','Investments'],['plan','Retirement & FIRE'],['assistant','Ask AI'],['setup','Setup & data']];
+const NAV=[['dashboard','Overview'],['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['family','Family'],['familyview','Family overview'],['cashflow','Cash flow & reports'],['recurring','Recurring & bills'],['goals','Goals'],['debt','Debt payoff'],['invest','Investments'],['plan','Retirement & FIRE'],['assistant','Ask AI'],['setup','Setup & data']];
 const QS=['Where did my money go last month?','Which subscriptions could I cut?','Can I afford a $2,000 trip in March?','How do I reach my emergency fund goal faster?'];
 
 /* ---------- blank start ---------- */
@@ -744,7 +744,7 @@ async function famReload(){if(!FAM.fid)return;const fid=FAM.fid;
 let famCh=null;function famSubscribe(){if(famCh)SB.removeChannel(famCh);const fid=FAM.fid,again=()=>{clearTimeout(famSubscribe.t);famSubscribe.t=setTimeout(famReload,250)};
  famCh=SB.channel('fam-'+fid).on('postgres_changes',{event:'*',schema:'public',table:'family_entries',filter:'family_id=eq.'+fid},again).on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:'family_id=eq.'+fid},again).on('postgres_changes',{event:'*',schema:'public',table:'families',filter:'id=eq.'+fid},again).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&FAM.fid)famReload()});
-function famChanged(){MEMO={};const r=route();if(!['family','familyview','famsettings','dashboard','assistant'].includes(r))return;const ae=document.activeElement;if(ae&&$('#view').contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){famPend=true;return}render()}
+function famChanged(){MEMO={};const r=route();if(!['family','familyview','famsettings','setup','dashboard','assistant'].includes(r))return;const ae=document.activeElement;if(ae&&$('#view').contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){famPend=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!famPend)return;const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;famPend=false;render()},150));
 function famErr(e){toast(navigator.onLine===false?'You’re offline, so that family change didn’t save. Try again when you’re back online.':'Couldn’t save to the family just now. Try again in a moment.');famReload()}
 function writeFam(fn){if(!famOK())return;const m=JSON.parse(JSON.stringify(fm()));fn(m);FAM.main=m;MEMO={};const settings=Object.assign({},m);delete settings.name;famQ=famQ.then(async()=>{const{error}=await SB.from('families').update({name:String(m.name||'Our family').slice(0,60),settings}).eq('id',FAM.fid);if(error)throw error}).catch(famErr);render()}
@@ -763,10 +763,10 @@ const inviteNote=()=>`<section class="card"><h2>Bring your family in</h2><p>Send
 function forOpts(sel){const f=fm();const g={};f.cats.forEach(c=>{(g[c.grp||'Other']=g[c.grp||'Other']||[]).push(c)});return Object.entries(g).map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="cat:${esc(c.id)}"${sel==='cat:'+c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')+(f.goals.length?`<optgroup label="Family goals">${f.goals.map(x=>`<option value="goal:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`:'')+(mids().length>1?`<optgroup label="Pay back a family member">${mids().filter(i=>i!==UID).map(i=>`<option value="to:${esc(i)}">${esc(nm(i))}</option>`).join('')}</optgroup>`:'')}
 V.family=()=>{if(!famOK())return famGate();const f=fm(),r=fstats(SEL),all=fstats('all'),me=r.mem[UID]||{paid:0,goal:0,fair:0,bal:0},meA=all.mem[UID]||{bal:0},sh=shares(),ML=mLab(SEL,{month:'long'}),bud=sum(f.cats.map(c=>+c.budget||0)),mine=myEntries().slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))),ids=mids(),payAcc=S.accounts.filter(a=>!HOLD.has(a.type));
  const brows=f.cats.filter(c=>+c.budget||r.by[c.id]).map(c=>{const t=r.by[c.id]||0,b=+c.budget||0,my=(r.cm[c.id]||{})[UID]||0,den=Math.max(b,t,1);return`<div class="mb"><div class="mbt"><span><span class="dot" style="background:${col(c.color)}"></span>${esc(c.name)}</span><span class="num${b&&t>b?' neg':''}">${f0(t)}${b?` <span class="mute">of ${f0(b)}</span>`:''}</span></div><div class="bar"><span class="stk"><i style="width:${my/den*100}%;background:var(--ink)"></i><i style="width:${(t-my)/den*100}%;background:${col(c.color)}"></i></span></div>${my?`<div class="sub">You paid ${f0(my)}</div>`:''}</div>`}).join('');
- return`<div class="vh"><div><h1>${esc(f.name)}: you've put in ${f0(me.paid+me.goal)} this ${ML}</h1><p class="mute">Log what you pay for the household. Everyone shares one family budget, bill list and set of goals. Family overview adds it all up.</p></div><a class="btn" href="#famsettings">${L('Family settings','Paramètres familiaux')}</a></div>
+ return`<div class="vh"><div><h1>${esc(f.name)}: you've put in ${f0(me.paid+me.goal)} this ${ML}</h1><p class="mute">Log what you pay for the household. Everyone shares one family budget, bill list and set of goals. Family overview adds it all up.</p></div><button class="btn" data-a="gofamset">${L('People and invites','Membres et invitations')}</button></div>
 ${ids.length<2?inviteNote():''}
 <section class="card"><div class="k k4">
- <div><small>Family spent in ${ML}</small><b>${f0(r.total)}</b><span>${bud?`of a ${f0(bud)} family budget`:'Set budgets in Family settings'}</span></div>
+ <div><small>Family spent in ${ML}</small><b>${f0(r.total)}</b><span>${bud?`of a ${f0(bud)} family budget`:'Set budgets below'}</span></div>
  <div><small>You paid</small><b>${f0(me.paid)}</b><span>${me.goal?`plus ${f0(me.goal)} to goals`:'for shared costs'}</span></div>
  <div><small>Your fair share</small><b>${f0(me.fair)}</b><span>${pct(sh[UID]||0)} of costs, ${SPLITS[f.split].toLowerCase()}</span></div>
  <div><small>Your balance, all time</small><b class="${meA.bal>=-.5?'pos':'neg'}">${Math.abs(meA.bal)<.5?'Even':(meA.bal>0?'+':'&minus;')+f0(Math.abs(meA.bal))}</b><span>${Math.abs(meA.bal)<.5?'You’re square with the family.':meA.bal>0?'You’ve covered more than your share.':'You’re behind your share.'}</span></div></div></section>
@@ -776,14 +776,14 @@ ${ids.length<2?inviteNote():''}
   <label>What was it for?<select name="for" required>${forOpts('cat:groc')}</select></label><label>Note<input name="note" maxlength="140"></label>
   ${payAcc.length?`<label class="cbx"><input type="checkbox" name="addp" checked>Also add it to my own transactions</label><label>Paid from<select name="acct">${acctOpts((payAcc.find(a=>a.type==='checking')||payAcc[0]).id,a=>!HOLD.has(a.type))}</select></label>`:'<p class="mute sm">Add an account in Accounts to have family payments show up in your own spending too.</p>'}
   <button class="btn p">Log payment</button></form></section>
- <section class="card"><h2>Shared bills</h2>${f.bills.length?`<div class="list">${f.bills.slice().sort((a,b)=>(+a.day||0)-(+b.day||0)).map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}<div class="sub"><span class="dot" style="background:${col(fcat(b.cat).color)}"></span>${esc(fcat(b.cat).name)}${b.payer?`<span>usually ${esc(nmY(b.payer))}</span>`:''}</div></span><span class="row"><b class="num">${f0(b.amt)}</b><button class="btn sm" data-a="fpaybill" data-id="${esc(b.id)}">I paid it</button></span></div>`).join('')}</div>`:'<p class="mute">Add rent, Wi-Fi, utilities and other shared bills in Family settings. Then anyone can log a payment in one click.</p>'}</section>
+ <section class="card"><h2>Shared bills</h2>${f.bills.length?`<div class="list">${f.bills.slice().sort((a,b)=>(+a.day||0)-(+b.day||0)).map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}<div class="sub"><span class="dot" style="background:${col(fcat(b.cat).color)}"></span>${esc(fcat(b.cat).name)}${b.payer?`<span>usually ${esc(nmY(b.payer))}</span>`:''}</div></span><span class="row"><b class="num">${f0(b.amt)}</b><button class="btn sm" data-a="fpaybill" data-id="${esc(b.id)}">I paid it</button></span></div>`).join('')}</div>`:'<p class="mute">Add rent, Wi-Fi, utilities and other shared bills below. Then anyone can log a payment in one click.</p>'}</section>
 </div>
-<section class="card"><h2>Family budget for ${ML}</h2><p class="mute sm">Each bar is what the whole family spent. The dark part is what you paid.</p>${brows||'<p class="mute">Nothing logged yet this month. Set monthly budgets for family categories in Family settings.</p>'}</section>
+<section class="card"><h2>Family budget for ${ML}</h2><p class="mute sm">Each bar is what the whole family spent. The dark part is what you paid.</p>${brows||'<p class="mute">Nothing logged yet this month. Set monthly budgets for family categories below.</p>'}</section>
 <div class="grid g2">
- <section class="card"><h2>Family goals</h2>${f.goals.map(g=>{const t=all.goals[g.id]||0,my=(all.gm[g.id]||{})[UID]||0,den=Math.max(+g.target||0,t,1);return`<div class="mb"><div class="mbt"><span>${esc(g.name)}</span><span class="num">${f0(t)} <span class="mute">of ${f0(g.target)}</span></span></div><div class="bar"><span class="stk"><i style="width:${my/den*100}%;background:var(--ink)"></i><i style="width:${(t-my)/den*100}%;background:var(--g)"></i></span></div><div class="sub">You've added ${f0(my)}${g.date?`, target ${esc(mLab(ymOf(g.date),{month:'long',year:'numeric'}))}`:''}</div></div>`}).join('')||'<p class="mute">Add a shared goal, like a family vacation or an emergency fund, in Family settings.</p>'}</section>
+ <section class="card"><h2>Family goals</h2>${f.goals.map(g=>{const t=all.goals[g.id]||0,my=(all.gm[g.id]||{})[UID]||0,den=Math.max(+g.target||0,t,1);return`<div class="mb"><div class="mbt"><span>${esc(g.name)}</span><span class="num">${f0(t)} <span class="mute">of ${f0(g.target)}</span></span></div><div class="bar"><span class="stk"><i style="width:${my/den*100}%;background:var(--ink)"></i><i style="width:${(t-my)/den*100}%;background:var(--g)"></i></span></div><div class="sub">You've added ${f0(my)}${g.date?`, target ${esc(mLab(ymOf(g.date),{month:'long',year:'numeric'}))}`:''}</div></div>`}).join('')||'<p class="mute">Add a shared goal, like a family vacation or an emergency fund, below.</p>'}</section>
  <section class="card"><h2>Your family entries</h2><div class="list">${mine.slice(0,20).map(e=>`<div class="li"><span class="d">${esc(dLab(String(e.d)))}</span><span>${esc(famLabel(e))}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}</span><span class="row"><b class="num">${f0(e.amt)}</b><button class="btn sm" data-a="fdel" data-id="${esc(e.id)}" aria-label="Delete entry">Delete</button></span></div>`).join('')||'<p class="mute">Nothing logged yet.</p>'}</div></section>
 </div>
-<section class="card famset-link"><h2>Family settings</h2><p class="mute sm">${L('People and invites, how costs are shared, categories, bills and goals.','Membres et invitations, partage des coûts, catégories, factures et objectifs.')}</p><p><a class="btn p" href="#famsettings">${L('Open Family settings','Ouvrir les paramètres familiaux')}</a></p></section>`};
+${famShared(f,ids)}`};
 V.familyview=()=>{if(!famOK())return famGate();const f=fm(),r=fstats(SEL),all=fstats('all'),sh=shares(),ids=mids(),ML=mLab(SEL,{month:'long'}),bud=sum(f.cats.map(c=>+c.budget||0)),me=r.mem[UID]||{paid:0,goal:0,fair:0},pers=mStats(SEL),famPers=pers.by.family||0,st=settleUp();
  const tot=id=>(r.mem[id]||{paid:0,goal:0}).paid+(r.mem[id]||{goal:0}).goal,mx=Math.max(1,...ids.map(i=>Math.max(tot(i),(r.mem[i]||{}).fair||0)));
  const to30=addD(TODAY,30),myBills=f.bills.filter(b=>b.payer===UID),billSum=sum(myBills.map(b=>+b.amt||0)),cash=sum(S.accounts.filter(a=>a.type==='checking').map(aBase));
@@ -1416,7 +1416,7 @@ function decor(r){paintBrand();themeSel();const v=$('#view');if(!v||mode!=='db')
  if(r==='cashflow')addRow(`<button class="btn" data-a="recap" data-ym="${SEL}">📰 ${L('Monthly recap','Bilan mensuel')}</button><button class="btn" data-a="printpage">🖨 ${L('Print or PDF','Imprimer ou PDF')}</button><button class="btn" data-a="csvbud">⬇ CSV</button>`);
  if(r==='budget')addRow(`<button class="btn" data-a="csvbud">⬇ ${L('Download CSV','Télécharger CSV')}</button>`);
  if(r==='goals')v.insertAdjacentHTML('beforeend',chalCard());
- if(r==='family'&&famOK()){const s=v.querySelector('.famset-link');const k=kidsCard();if(s)s.insertAdjacentHTML('beforebegin',k);else v.insertAdjacentHTML('beforeend',k)}
+ if(r==='family'&&famOK()){const s=v.querySelector('.famcats');const k=kidsCard();if(s)s.insertAdjacentHTML('beforebegin',k);else v.insertAdjacentHTML('beforeend',k)}
  if(r==='setup'){const ap=$('#appear');const h=remindCard()+exportCard();if(ap)ap.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('beforeend',h)}}
 
 /* ---------- after sign-in ---------- */
@@ -2179,7 +2179,7 @@ let _joinGo=false;const _fsD2=decor2;decor2=function(r){_fsD2(r);if(JOINQ&&!_joi
    the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
    The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
    version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
-const APPV='mhap-v20';
+const APPV='mhap-v21';
 const UPD={avail:false,busy:false};
 async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
@@ -2367,6 +2367,24 @@ document.addEventListener('change',e=>{const el=e.target;if(!el)return;
  if(el.id==='rpsilfile'&&el.files&&el.files[0]){rsUseFile(el.files[0]);UI.rsLast=el.files[0]}
  else if(el.id==='rpsilclr'){RSCLR=el.checked;try{localStorage.setItem('mhap-rapho-silclear',RSCLR?'1':'0')}catch(x){}if(UI.rsLast)rsUseFile(UI.rsLast)}});
 const _pkD2=decor2;decor2=function(r){_pkD2(r);rsPickUI(r)};
+
+/* ---------- Family, reorganised ----------
+   The Family tab now holds everything members fill in together: categories and monthly budgets, shared bills and
+   family goals. Family overview adds up what everyone logs. Who is in the family, adding people, and the family
+   name and cost sharing live in Setup & data, right under Bill reminders. The old Family settings page is gone
+   (#famsettings now opens that part of Setup). */
+function famShared(f,ids){return FAMSET_BODY(f,ids).replace(/^<section class="card"><h2>Family settings<\/h2>[\s\S]*?<\/section>\n/,'').replace('<section class="card"><h2>Categories','<section class="card famcats"><h2>Categories')}
+function famSetup(r){if(r!=='setup'||mode!=='db'||$('#famsec'))return;const anchor=$('#view [data-a=ics]');const g=anchor&&(anchor.closest('.grid')||anchor.closest('.card'));if(!g)return;
+ let html;
+ if(!FAM.ready)html=`<section class="card" id="famsec"><h2>${esc(L('Family','Famille'))}</h2><p class="mute">${esc(L('Loading your family…','Chargement de votre famille…'))}</p></section>`;
+ else if(!famOK())html=`<section class="card" id="famsec"><h2>${esc(L('Family','Famille'))}</h2><p>${esc(L('You’re not in a family yet.','Vous ne faites pas encore partie d’une famille.'))} <a href="#family">${esc(L('Start or join one','En créer ou en rejoindre une'))}</a></p></section>`;
+ else{const t=document.createElement('div');t.innerHTML=V.famsettings();const grid=t.querySelector('.grid'),fs=[...t.querySelectorAll('section.card')].find(s=>!s.closest('.grid'));
+  if(fs){const h2=fs.querySelector('h2');if(h2)h2.textContent=L('Family name and sharing','Nom de la famille et partage')}
+  html=`<div id="famsec" class="famsec"><h2 class="famsec-h">${esc(L('Family','Famille'))}</h2>${grid?grid.outerHTML:''}${fs?fs.outerHTML:''}</div>`}
+ g.insertAdjacentHTML('afterend',html);
+ if(UI.goFam){UI.goFam=false;setTimeout(()=>{const s=$('#famsec');if(s)s.scrollIntoView({behavior:reduced()?'auto':'smooth',block:'start'})},60)}}
+A.gofamset=()=>{UI.goFam=true;if(route()==='setup')render();else location.hash='setup'};
+const _fsD18=decor2;decor2=function(r){if(r==='famsettings'){UI.goFam=true;location.replace('#setup');return}_fsD18(r);famSetup(r);if(r==='setup'&&famAdmin()&&$('#fampeople'))famNameInputs()};
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
