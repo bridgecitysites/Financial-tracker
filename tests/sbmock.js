@@ -1,5 +1,5 @@
 (()=>{const K='SBMOCK';const db=JSON.parse(localStorage.getItem(K)||'{"user_data":[],"families":[],"family_members":[],"family_entries":[]}');const save=()=>localStorage.setItem(K,JSON.stringify(db));
-const me={id:'11111111-1111-4111-8111-111111111111',email:'marcus@example.com'};let listeners=[];let signed=localStorage.getItem('SBSIGNED')==='1';
+const me={id:'11111111-1111-4111-8111-111111111111',email:localStorage.getItem('SBMOCK_EMAIL')||'marcus@example.com'};let listeners=[];let signed=localStorage.getItem('SBSIGNED')==='1';
 function Q(t){let rows=()=>db[t],filters=[],op='select',payload=null,single=false,ord=null,lim=null,conflict=null;
  const api={select(){return api},eq(c,v){filters.push(r=>r[c]===v);return api},in(c,v){filters.push(r=>v.includes(r[c]));return api},order(c,o){ord=[c,o&&o.ascending===false];return api},limit(n){lim=n;return api},maybeSingle(){single=true;return api},
   upsert(p,o){op='upsert';payload=p;conflict=(o&&o.onConflict||'id').split(',');return api},insert(p){op='insert';payload=p;return api},update(p){op='update';payload=p;return api},delete(){op='delete';return api},

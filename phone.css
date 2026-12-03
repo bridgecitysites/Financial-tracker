@@ -74,3 +74,80 @@ html.phone .vir .btn.rcpt,html.phone .vir [data-a=receipt]{flex:0 0 52px}
 html.phone .card .ch{flex-wrap:wrap;gap:8px}
 html.phone .card .ch h2{flex:1 0 100%}
 html.phone .card .ch .btn{min-height:40px;font-size:14px;padding:0 12px}
+
+/* ===================== phone polish (December 2026) =====================
+   After studying Monarch, YNAB and Copilot: a calm summary first, five thumb-reach tabs with Add in the middle,
+   everything else one tap away in a grouped More sheet, single-line actions that scroll sideways instead of
+   stacking, denser cards, and soft motion between pages. */
+html.phone .vh>div{flex:0 0 auto}                                     /* the desktop 420px basis became 420px of height */
+html.phone main{padding:10px 12px calc(96px + env(safe-area-inset-bottom,0px))}
+html.phone .top{position:sticky;top:0;z-index:40;-webkit-backdrop-filter:saturate(1.6) blur(14px);backdrop-filter:saturate(1.6) blur(14px)}
+html.phone .top #updb{display:none!important}                         /* Update lives in More and in Setup on phones */
+html.phone .top #saveb{min-height:32px;border-radius:999px;font-size:11.5px}
+html.phone .top .brand svg,html.phone .top .brand img{width:30px;height:30px}
+/* the voice bar: one tidy line, grows when you type */
+html.phone .vi{padding:8px;border-radius:18px;margin-bottom:12px;gap:4px}
+html.phone .vir{flex-wrap:nowrap!important;gap:6px;align-items:center}
+html.phone .vir .mic{width:44px;height:44px;flex:none}
+html.phone .vir textarea{flex:1 1 auto!important;height:44px!important;min-height:44px!important;padding:11px 12px;border-radius:14px;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:height .18s ease}
+html.phone .vir textarea:focus,html.phone .vir textarea:not(:placeholder-shown){height:88px!important;white-space:normal;overflow:auto}
+html.phone .vir .btn.cam,html.phone .vir [data-a=receipt]{flex:0 0 44px!important;width:44px;min-height:44px!important;padding:0;border-radius:14px}
+html.phone .vir #vigo{flex:0 0 auto!important;min-height:44px!important;padding:0 14px;border-radius:14px;font-size:0}
+html.phone .vir #vigo::after{content:"Review";font-size:14px}
+html[lang^=fr].phone .vir #vigo::after{content:"Revoir"}
+html.phone .vir #vigo[disabled]::after{content:"…"}
+html.phone .vip{font-size:12.5px;margin:2px 4px}
+/* page headers: title, then the actions as one swipeable row of pills */
+html.phone .vh{gap:8px;margin-bottom:12px}
+html.phone h1{font-size:22px;line-height:1.2}
+html.phone .vh p.mute{font-size:13.5px;margin-top:4px}
+html.phone .vh>.row,html.phone .vh>.btn,html.phone .vh>a.btn{flex:0 0 auto}
+html.phone .vh>.row,html.phone .edrow{display:flex;flex-wrap:nowrap;justify-content:flex-start!important;overflow-x:auto;gap:8px;margin:0 -12px;padding:2px 12px 4px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+html.phone .vh>.row::-webkit-scrollbar,html.phone .edrow::-webkit-scrollbar,html.phone .filters::-webkit-scrollbar,html.phone .seg::-webkit-scrollbar{display:none}
+html.phone .vh .btn,html.phone .edrow .btn{flex:0 0 auto;min-height:38px!important;padding:0 14px;border-radius:999px;font-size:13.5px;white-space:nowrap}
+html.phone .edrow{margin-bottom:8px}
+/* filters: search on its own line, the rest as a swipeable row */
+html.phone .filters{display:flex;flex-wrap:nowrap;overflow-x:auto;gap:8px;margin:0 -12px 12px;padding:2px 12px 4px;scrollbar-width:none}
+html.phone .filters input[type=search]{flex:0 0 calc(100vw - 24px);border-radius:14px}
+html.phone .filters select,html.phone .filters .btn{flex:0 0 auto;width:auto;min-height:40px!important;border-radius:999px;padding:0 14px;font-size:14px}
+html.phone .seg{display:flex;overflow-x:auto;scrollbar-width:none;margin-bottom:10px}
+/* cards: a little denser */
+html.phone .card,html.phone section.card{padding:14px;margin-bottom:10px;border-radius:18px}
+html.phone h2{font-size:17px}
+html.phone .grid{gap:10px}
+/* tab bar: frosted, with a pill behind the current tab */
+html.phone #tabbar:not([hidden]){-webkit-backdrop-filter:saturate(1.6) blur(16px);backdrop-filter:saturate(1.6) blur(16px);box-shadow:0 -1px 0 #0000001a,0 -8px 24px #0000000f}
+html.phone #tabbar a,html.phone #tabbar .tb{min-height:52px;position:relative}
+html.phone #tabbar a svg,html.phone #tabbar .tb svg{padding:3px 14px;border-radius:999px;box-sizing:content-box;transition:background .2s}
+html.phone #tabbar a[aria-current] svg,html.phone #tabbar .tb.cur svg{background:color-mix(in srgb,var(--g,#0a7f4f) 16%,transparent)}
+html.phone #tabbar .tab-add{width:56px;height:56px;margin-top:-18px;box-shadow:0 6px 18px #0003}
+/* the More sheet: grouped, tidy, quick */
+html.phone .sheet{gap:8px}
+html.phone .sheet h3{font-size:12px;margin:8px 2px 0}
+html.phone .mgrid{gap:6px}
+html.phone .mgrid button{min-height:74px;padding:10px 4px;border-radius:14px}
+html.phone .mgrid button span{font-size:22px}
+html.phone .mgrid button span svg{width:24px;height:24px}
+html.phone .mact{grid-template-columns:1fr 1fr}
+html.phone .mact .btn{min-height:44px;font-size:14px}
+/* the assistant sits smaller, clear of the tab bar */
+html.phone .ava{transform:scale(.82);transform-origin:bottom right}
+html.phone .ava-bub{max-width:200px;font-size:13px}
+/* soft motion between pages (none under reduced motion) */
+html.phone #view.phin>*{animation:phIn .22s ease-out both}
+html.phone #view.phin>*:nth-child(2){animation-delay:.02s}html.phone #view.phin>*:nth-child(3){animation-delay:.04s}html.phone #view.phin>*:nth-child(n+4){animation-delay:.06s}
+@keyframes phIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){html.phone #view.phin>*{animation:none}html.phone .vir textarea{transition:none}}
+/* budget rows: name and its bar take the width, the amount box and what's left sit to the right */
+html.phone .bhead,html.phone .br,html.phone .bgh{grid-template-columns:minmax(0,1fr) 5.6em 4.6em!important;gap:8px}
+html.phone .bhead>:nth-child(3),html.phone .bgh>:nth-child(3),html.phone .br>:nth-child(3){display:none}
+html.phone .br{padding:10px 4px}
+html.phone .bnt{flex-wrap:nowrap;gap:6px}
+html.phone .bnt>span:nth-child(2){flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+html.phone .bnt .rl{flex:none;font-size:11px;padding:2px 8px;min-height:0}
+html.phone .br input{min-height:40px!important;padding:6px 8px;text-align:right}
+html.phone .vh>.row,html.phone .edrow,html.phone .filters{width:100vw;max-width:100vw;box-sizing:border-box}
+html.phone .vh,html.phone .vh>div{min-width:0;max-width:100%}
+html.phone .bnt .rl{font-size:0;width:26px;height:26px;padding:0;border-radius:50%;display:inline-grid;place-items:center}
+html.phone .bnt .rl::before{content:"↻";font-size:14px}
+html.phone .bhead,html.phone .br,html.phone .bgh{grid-template-columns:minmax(0,1fr) 5em 4.4em!important}

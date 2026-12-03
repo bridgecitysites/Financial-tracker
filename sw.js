@@ -1,6 +1,6 @@
 // MHAP Financials offline support: the app itself loads without a connection.
 // Your financial data is never stored here; it comes from your account each time.
-const CACHE = 'mhap-v17'; // keep in step with APPV in index.html (src/extra12.js)
+const CACHE = 'mhap-v18'; // keep in step with APPV in index.html (src/extra12.js)
 const SHELL = ['./', './index.html', './config.js', './fr.js', './themes.css', './mhap-effects.css', './phone.css', './art.js', './icons/cursor-aniki.png', './icons/cursor-rapho.png', './icons/cursor-rapho-sun.png', './icons/cursor-donna.png', './icons/cursor-prio.png', './icons/cursor-prio-r.png', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './assets/brand/katana-pale.svg', './assets/brand/katana-crimson.svg', './assets/brand/katana-black.svg', './assets/brand/katana-lilac.svg', './assets/brand/katana-sheath.svg', './assets/sounds/rapho-drums.mp3',
   'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

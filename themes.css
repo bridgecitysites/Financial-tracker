@@ -998,3 +998,43 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 :root[data-mode=prio] .greetc .greet span{font-style:italic}
 :root[data-mode=rapho] .greetc .greet b{font-family:Bungee,Rubik,sans-serif;font-weight:400;color:#8bf0b6}
 :root[data-mode=rapho].rp-sun .greetc .greet b{color:#e6dcff}
+
+/* ===================== compact Setup and Family settings (src/extra14.js) ===================== */
+#view[data-page=setup] .grid,#view[data-page=famsettings] .grid{align-items:start}
+#view[data-page=setup] .card,#view[data-page=famsettings] .card{padding-top:16px;padding-bottom:16px}
+#view[data-page=setup] .card h2,#view[data-page=famsettings] .card h2{margin-bottom:8px}
+#view[data-page=setup] #appear{margin-top:18px}
+#view[data-page=setup] #appear .themes{grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+#view[data-page=setup] #appear .ttile>span:last-child{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:12.5px}
+#view[data-page=setup] #appear .ap-more{columns:3 260px;column-gap:28px;margin-top:14px}
+#view[data-page=setup] #appear .ap-more>*{break-inside:avoid}
+#view[data-page=setup] #appear .ap-more h3{break-after:avoid;margin-top:10px}
+#view[data-page=setup] #appear .ap-more>div,#view[data-page=setup] #appear .ap-more>label,#view[data-page=setup] #appear .ap-more>section{display:inline-block;width:100%}
+#view[data-page=setup] #updset p{margin:6px 0}
+#view[data-page=setup] textarea[name=j]{min-height:64px}
+/* category tables flow into two columns on wide screens; each cell labels itself */
+@media (min-width:1100px){
+ #view .tbl:has([data-ce]),#view .tbl:has([data-fc]){display:block}
+ #view .tbl:has([data-ce]) thead,#view .tbl:has([data-fc]) thead{display:none}
+ #view .tbl:has([data-ce]) tbody,#view .tbl:has([data-fc]) tbody{display:grid;grid-template-columns:1fr 1fr;column-gap:28px}
+ #view .tbl:has([data-ce]) tr{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) 40px 58px 82px 64px;align-items:center;gap:6px;border-bottom:1px solid var(--line,#e6e8eb);padding:4px 0}
+ #view .tbl:has([data-fc]) tr{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr) 96px 40px 64px;align-items:center;gap:6px;border-bottom:1px solid var(--line,#e6e8eb);padding:4px 0}
+ #view .tbl:has([data-ce]) td,#view .tbl:has([data-fc]) td{padding:0;border:0;min-width:0}
+ #view .tbl:has([data-ce]) td input:not([type=checkbox]):not([type=color]),#view .tbl:has([data-ce]) select,#view .tbl:has([data-fc]) td input:not([type=color]){width:100%!important;min-width:0}
+ #view .tbl:has([data-ce]) td:nth-child(4){font-size:11px;display:flex;align-items:center;gap:4px}
+ #view .tbl:has([data-ce]) td:nth-child(4)::after{content:"Rollover";opacity:.7}
+ #view .tbl:has([data-ce]) td:nth-child(5):not(:empty)::before{content:"Yearly";font-size:11px;opacity:.7;display:block}
+ #view .tbl:has([data-fc]) td:nth-child(3)::before{content:"Budget";font-size:11px;opacity:.7;display:block;text-align:left}
+ #view .tbl:has([data-ce]) .btn.sm,#view .tbl:has([data-fc]) .btn.sm{padding-left:8px;padding-right:8px}
+}
+html[lang^=fr] #view .tbl:has([data-ce]) td:nth-child(4)::after{content:"Report"}
+html[lang^=fr] #view .tbl:has([data-ce]) td:nth-child(5):not(:empty)::before{content:"Annuel"}
+html[lang^=fr] #view .tbl:has([data-fc]) td:nth-child(3)::before{content:"Budget"}
+#fampeople .fname{font-weight:600;max-width:220px;padding:6px 8px}
+@media (min-width:1100px){
+ #view .tbl:has([data-ce]) tr{grid-template-columns:minmax(0,1.5fr) minmax(0,1.1fr) 34px 66px 70px 32px}
+ #view .tbl:has([data-fc]) tr{grid-template-columns:minmax(0,1.6fr) minmax(0,1fr) 96px 34px 32px}
+ #view .tbl:has([data-ce]) .btn.sm.danger,#view .tbl:has([data-fc]) .btn.sm.danger{font-size:0;width:30px;height:30px;padding:0;display:inline-grid;place-items:center}
+ #view .tbl:has([data-ce]) .btn.sm.danger::before,#view .tbl:has([data-fc]) .btn.sm.danger::before{content:"✕";font-size:14px}
+ #view .tbl:has([data-ce]) td input[type=color],#view .tbl:has([data-fc]) td input[type=color]{width:30px;height:30px;padding:2px}
+}

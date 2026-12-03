@@ -90,3 +90,8 @@ All art is packed into `art.js` by `python3 tools/build-art.py`.
 - **One-time database step:** to allow removing members, open Supabase > SQL editor, paste all of `supabase/setup.sql` and run it. It is safe to run again; nothing is deleted.
 - **Update button** (⟳, top right; in the More sheet on phones): saves your changes, fetches the newest version of the app and reloads your data. A green dot appears on it when a new version is waiting. The app also now checks for new files on every load, so releases show up straight away.
 - **Greeting on Overview** for every theme except Donna Kiclaire (which keeps Mbote): each person sets the name in Setup > Appearance > Name used in greetings. It is saved with their account. Setup also has an App updates card with the Update button.
+
+## Compact settings, family names and the phone (December 2)
+- Setup and Family settings are much shorter: cards no longer stretch, Appearance is laid out across the page, and categories sit two per row on wide screens.
+- The login munuange@gmail.com can rename any family member in Family settings; everyone sees the new names.
+- Phone: page headers no longer leave a big gap, the voice bar is one line, page actions and filters scroll sideways, the tab bar is frosted with a highlight on the current tab, the More sheet is grouped (Money, Family, Plan ahead, Help and settings), budget rows are compact, and pages fade in.

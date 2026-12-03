@@ -717,7 +717,7 @@ const famOK=()=>mode==='db'&&!!UID&&!!FAM.fid&&FAM.ready;
 const allIds=()=>[...new Set([...Object.keys(FAM.members).filter(i=>!(FAM.members[i]||{}).gone),UID].filter(Boolean))].sort(); /* people who left keep their entries but no longer share costs */
 const mids=()=>allIds().sort((a,b)=>a===UID?-1:b===UID?1:0);
 const mcol=id=>PAL[(allIds().indexOf(id)*5+1)%PAL.length];
-function nm(id){const m=FAM.members[id]||{};return String(m.nick||'').trim()||(id===UID?((USER&&USER.email)||'You').split('@')[0]:'Family member')}
+function nm(id){const ov=String((((FAM.main||{}).names)||{})[id]||'').trim();if(ov)return ov;const m=FAM.members[id]||{};return String(m.nick||'').trim()||(id===UID?((USER&&USER.email)||'You').split('@')[0]:'Family member')}
 const nmY=id=>id===UID?nm(id)+' (you)':nm(id);
 const av=id=>`<span class="av" style="background:${mcol(id)}" aria-hidden="true">${esc((nm(id)[0]||'?').toUpperCase())}</span>`;
 const fcat=id=>fm().cats.find(c=>c.id===id)||{id,name:'Other family cost',color:'#8a8f98',budget:0};
@@ -1863,7 +1863,8 @@ window.addEventListener('hashchange',paintTab);setTimeout(applyLay,0);
 A.layauto=()=>{setLay('auto');closeM()};A.layphone=()=>{setLay('phone');closeM()};A.laydesk=()=>{setLay('desktop');closeM();toast(L('Showing the desktop version. Tap “Phone version” to come back.','Version ordinateur affichée. Touchez « Version téléphone » pour revenir.'))};
 A.gopage=el=>{closeM();location.hash=el.dataset.k};
 A.more=()=>{const r=(location.hash||'#dashboard').slice(1)||'dashboard';
- modal(`<div class="sheet" data-notr><div class="grab" aria-hidden="true"></div><div class="mgrid">${NAV.map(([k,l])=>`<button type="button" data-a="gopage" data-k="${k}"${r===k?' aria-current="page"':''}><span aria-hidden="true">${NICON[k]||''}</span><b>${esc(T(l))}</b></button>`).join('')}</div>
+ const MG=[[L('Money','Argent'),['dashboard','accounts','transactions','budget','recurring','goals']],[L('Family','Famille'),['family','familyview','famsettings']],[L('Plan ahead','Planifier'),['cashflow','debt','invest','plan']],[L('Help and settings','Aide et réglages'),['assistant','setup']]],NL=Object.fromEntries(NAV);
+ modal(`<div class="sheet" data-notr><div class="grab" aria-hidden="true"></div>${MG.map(([g,ks])=>`<h3>${esc(g)}</h3><div class="mgrid">${ks.filter(k=>NL[k]).map(k=>`<button type="button" data-a="gopage" data-k="${k}"${r===k?' aria-current="page"':''}><span aria-hidden="true">${NICON[k]||''}</span><b>${esc(T(NL[k]))}</b></button>`).join('')}</div>`).join('')}
  <h3>${L('Theme','Thème')}</h3>${themeTiles()}
  <div class="mact"><button type="button" class="btn" data-a="undo">↶ ${L('Undo','Annuler')}</button><button type="button" class="btn" data-a="lang">${LANG==='fr'?'English':'Français'}</button><button type="button" class="btn" data-a="laydesk">🖥 ${L('Desktop version','Version ordinateur')}</button><button type="button" class="btn upd" data-a="appupdate">⟳ <span class="ul">${L('Update','Mettre à jour')}</span></button></div>
  <button type="button" class="btn" data-a="close">${L('Close','Fermer')}</button></div>`)};
@@ -2173,7 +2174,7 @@ let _joinGo=false;const _fsD2=decor2;decor2=function(r){_fsD2(r);if(JOINQ&&!_joi
    the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
    The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
    version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
-const APPV='mhap-v17';
+const APPV='mhap-v18';
 const UPD={avail:false,busy:false};
 async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
@@ -2227,6 +2228,35 @@ function greetSetup(r){if(r!=='setup'||$('[data-greet2]'))return;const ap=$('#ap
 document.addEventListener('change',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-greet2'))return;
  S.greet=el.value.trim().slice(0,40);touch();toast(L('Greeting updated.','Salutation mise à jour.'))});
 const _grD2=decor2;decor2=function(r){_grD2(r);greetPaint(r);greetSetup(r)};
+
+/* ---------- Compact Setup and Family settings, and family name editing for the family's admin login ----------
+   Layout only: cards in a two-column grid no longer stretch to the tallest one, Appearance spans the width with
+   the themes in one row and its options in columns, and the category tables flow into two columns on wide
+   screens (CSS in themes.css, keyed on #view[data-page]). */
+const FAM_ADMIN='munuange@gmail.com';
+const famAdmin=()=>!!(USER&&String(USER.email||'').toLowerCase()===FAM_ADMIN);
+function compactPage(r){const v=$('#view');if(!v)return;v.dataset.page=r;if(mode!=='db')return;
+ if(r==='setup'){const ap=$('#appear'),up=$('#updset');
+  if(ap&&!ap.dataset.cx){ap.dataset.cx='1';const g=ap.parentElement;
+   if(up&&g&&g.classList.contains('grid')){g.insertBefore(up,ap);g.after(ap)}  /* data + updates side by side, Appearance full width below */
+   const th=ap.querySelector('.themes');if(th){const more=document.createElement('div');more.className='ap-more';let n=th.nextSibling;
+    while(n){const nx=n.nextSibling;more.appendChild(n);n=nx}ap.appendChild(more)}}}
+ if(r==='famsettings'&&famAdmin())famNameInputs()}
+/* family names: the admin login can rename anyone; everyone sees the new name. Saved in the family's shared settings. */
+function famNameInputs(){$$('#fampeople .li').forEach((li,k)=>{if(li.querySelector('[data-fname]'))return;const id=mids()[k];if(!id)return;
+ const b=li.querySelector('b');if(!b)return;const cur=String(((fm().names||{})[id])||'').trim()||nm(id);
+ b.outerHTML=`<input class="fname" data-fname="${esc(id)}" value="${esc(cur)}" maxlength="40" aria-label="${esc(L('Name shown for this person','Nom affiché pour cette personne'))}">`});
+ const p=$('#fampeople');if(p&&!p.querySelector('.fadm'))p.insertAdjacentHTML('beforeend',`<p class="mute sm fadm">${esc(L('Only your login can change these names. Everyone in the family sees the new names.','Seule votre connexion peut changer ces noms. Toute la famille voit les nouveaux noms.'))}</p>`)}
+document.addEventListener('change',e=>{const el=e.target;if(!el||!el.hasAttribute||!el.hasAttribute('data-fname')||!famAdmin())return;
+ const id=el.dataset.fname,v=el.value.trim().slice(0,40);
+ writeFam(m=>{m.names=m.names&&typeof m.names==='object'?m.names:{};if(v)m.names[id]=v;else delete m.names[id]});
+ toast(v?L(`Name changed to ${v}.`,`Nom changé pour ${v}.`):L('Name reset.','Nom réinitialisé.'))});
+const _cxD2=decor2;decor2=function(r){_cxD2(r);compactPage(r)};
+
+/* ---------- phone: soft page transition and back to the top on every page change ---------- */
+let _phLast='';const _phD2=decor2;decor2=function(r){_phD2(r);if(!document.documentElement.classList.contains('phone')||r===_phLast)return;_phLast=r;
+ const v=$('#view');if(!v)return;v.classList.remove('phin');void v.offsetWidth;v.classList.add('phin');setTimeout(()=>v.classList.remove('phin'),400);
+ try{window.scrollTo({top:0,behavior:'instant'})}catch(e){window.scrollTo(0,0)}};
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
