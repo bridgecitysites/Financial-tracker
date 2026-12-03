@@ -3,7 +3,7 @@
    the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
    The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
    version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
-const APPV='mhap-v16';
+const APPV='mhap-v17';
 const UPD={avail:false,busy:false};
 async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
@@ -24,4 +24,9 @@ A.appupdate=async()=>{if(UPD.busy)return;UPD.busy=true;paintUpd();toast(L('Updat
 try{const was=sessionStorage.getItem('mhap-updated');if(was){sessionStorage.removeItem('mhap-updated');setTimeout(()=>toast(L(`Up to date (${APPV.replace('mhap-','')}). Your data was reloaded from your account.`,`À jour (${APPV.replace('mhap-','')}). Vos données ont été rechargées depuis votre compte.`)),1200)}}catch(e){}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});
 setTimeout(updCheck,4000);setInterval(updCheck,30*60*1000);
-const _upD2=decor2;decor2=function(r){_upD2(r);paintUpd()};
+/* Setup gets its own Update card, with the version you are on */
+function updSetup(r){if(r!=='setup'||$('#updset'))return;const v=$('#view');if(!v)return;const h=v.querySelector('.vh');
+ const card=`<section class="card" id="updset"><h2>${esc(L('App updates','Mises à jour'))}</h2><p>${esc(L('You are on version','Vous utilisez la version'))} <b>${esc(APPV.replace('mhap-',''))}</b>. <span class="mute">${esc(L('Update saves your changes, gets the newest version and reloads your data.','Mettre à jour enregistre vos changements, obtient la dernière version et recharge vos données.'))}</span></p>
+ <p><button type="button" class="btn p upd" data-a="appupdate">⟳ <span class="ul">${esc(L('Update','Mettre à jour'))}</span></button></p></section>`;
+ if(h)h.insertAdjacentHTML('afterend',card);else v.insertAdjacentHTML('afterbegin',card)}
+const _upD2=decor2;decor2=function(r){_upD2(r);updSetup(r);paintUpd()};

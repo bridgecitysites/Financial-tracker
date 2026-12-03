@@ -986,3 +986,15 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 .btn.upd.upnew::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--bg,#fff);animation:updPulse 1.6s ease-in-out infinite}
 @keyframes updPulse{50%{transform:scale(1.4)}}
 @media (prefers-reduced-motion:reduce){.btn.upd.upnew::after{animation:none}}
+
+/* the Overview greeting (src/extra13.js); Donna Kiclaire keeps her own card */
+.greetc{padding:14px 18px}
+.greetc .greet{margin:0;font-size:17px;line-height:1.45}
+.greetc .greet b{font-size:20px;margin-right:4px}
+.greetc .greet span{opacity:.85}
+.greet2{display:grid;gap:6px;margin:12px 0}
+:root[data-mode=aniki] .greetc .greet b{font-family:Grenze,Georgia,serif;color:#e8c25a;letter-spacing:.02em}
+:root[data-mode=prio] .greetc .greet b{font-family:UnifrakturMaguntia,serif;font-weight:400;font-size:24px;color:#d9b56a}
+:root[data-mode=prio] .greetc .greet span{font-style:italic}
+:root[data-mode=rapho] .greetc .greet b{font-family:Bungee,Rubik,sans-serif;font-weight:400;color:#8bf0b6}
+:root[data-mode=rapho].rp-sun .greetc .greet b{color:#e6dcff}
