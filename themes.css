@@ -1038,3 +1038,7 @@ html[lang^=fr] #view .tbl:has([data-fc]) td:nth-child(3)::before{content:"Budget
  #view .tbl:has([data-ce]) .btn.sm.danger::before,#view .tbl:has([data-fc]) .btn.sm.danger::before{content:"✕";font-size:14px}
  #view .tbl:has([data-ce]) td input[type=color],#view .tbl:has([data-fc]) td input[type=color]{width:30px;height:30px;padding:2px}
 }
+.rpsil input[type=file]{font:14px Inter,system-ui,sans-serif;min-height:0;padding:8px;width:100%}
+.rpsil .rpclr{display:flex;align-items:center;gap:8px;margin:8px 0 4px;font-size:14px}
+.rpsil .rpclr input{width:18px;height:18px;min-height:0;margin:0;flex:none}
+.rpsil small{display:block}
