@@ -90,8 +90,8 @@ function rsSetup(r){if(r!=='setup'||curTheme()!=='rapho')return;const ap=$('#app
  ap.insertAdjacentHTML('beforeend',`<div data-notr class="rpset"><h3>${esc(L('Rapho motion','Mouvement Rapho'))}</h3>
   <p class="hint">${esc(L('Blade cuts: hard frames, lightning and green flame when money goes out. Sun: bounce, cloud puffs and a shout when you keep or earn.','Lame : images nettes, éclairs et flamme verte quand l’argent sort. Soleil : rebond, bouffées de nuage et un cri quand vous gardez ou gagnez.'))}</p>
   <div class="row">${['both','blade','sun'].map(k=>`<button type="button" class="btn sm${RFX===k?' p':''}" data-a="rpfxset" data-k="${k}">${esc(L(RFXN[k][0],RFXN[k][1]))}</button>`).join('')}</div>
-  <h3>${esc(L('Crest picture','Image de l’emblème'))}</h3>
-  <p class="hint">${esc(L('The crest and the moon leap use our drummer. Point this at a file in your assets folder to use your own instead.','L’emblème et le saut de lune utilisent notre tambour. Indiquez ici un fichier de votre dossier assets pour utiliser le vôtre.'))}</p>
+  <h3>${esc(L('Moon leap figure','Personnage du saut de lune'))}</h3>
+  <p class="hint">${esc(L('The moon leap uses our drummer. Point this at a file in your assets folder to use your own figure instead.','Le saut de lune utilise notre tambour. Indiquez ici un fichier de votre dossier assets pour utiliser votre propre personnage.'))}</p>
   <label class="rpsil"><span>${esc(L('Image path','Chemin de l’image'))}</span><input type="text" id="rpsilin" value="${esc(rsOwn())}" placeholder="assets/brand/my-figure.png" spellcheck="false"></label>
   <div class="row"><button type="button" class="btn sm p" data-a="rpsilsave">${esc(L('Use this picture','Utiliser cette image'))}</button><button type="button" class="btn sm" data-a="rpsilclear">${esc(L('Back to ours','Revenir au nôtre'))}</button><button type="button" class="btn sm" data-a="rpleaptest">${esc(L('Play the moon leap','Jouer le saut de lune'))}</button></div>
   <div class="rpprev">${rsFig('rs-prev')}</div></div>`)}

@@ -9,7 +9,7 @@ async def main():
         mock=open(HERE+'/sbmock.js').read()
         await ctx.route('**/supabase.js',lambda r:r.fulfill(body=mock,content_type='text/javascript'))
         await ctx.route('**/fonts.googleapis.com/**',lambda r:r.abort())
-        await ctx.add_init_script("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10))}catch(e){};try{const u='11111111-1111-4111-8111-111111111111';localStorage.setItem('mhap-vtier-'+u,'99');localStorage.setItem('mhap-bless-'+u,JSON.stringify(['tree0','tree1','tree2','tree3','tree4','tree5','tree6','tree7','tree8','tree9','tree10','love','joy','peace','patience','gentle','good','faith','meek','temper','servant']))}catch(e){}")
+        await ctx.add_init_script("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10));localStorage.setItem('mhap-rapho-open','off')}catch(e){};try{const u='11111111-1111-4111-8111-111111111111';localStorage.setItem('mhap-vtier-'+u,'99');localStorage.setItem('mhap-bless-'+u,JSON.stringify(['tree0','tree1','tree2','tree3','tree4','tree5','tree6','tree7','tree8','tree9','tree10','love','joy','peace','patience','gentle','good','faith','meek','temper','servant']))}catch(e){}")
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U);await pg.wait_for_timeout(600)
         await pg.fill('input[name=email]','marcus@example.com');await pg.fill('input[name=pw]','password123');await pg.click('form[data-form=signin] button.p');await pg.wait_for_timeout(800)

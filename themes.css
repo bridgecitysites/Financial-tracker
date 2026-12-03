@@ -851,3 +851,132 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
  .rb-fig.hop,.rp-hit,.rp-pomf i,.rp-squash,.rp-word,.rl-fig,.rl-moon,.rl-cap,.rl-star{animation:none}
  .rl-fig{opacity:1;transform:none}.rl-cap{opacity:.95}
 }
+
+/* ===================== Rapho, final touches (src/extra10.js) =====================
+   page icons and flags, katanas on card edges, emerald action buttons, Sun-form clouds, the Set Sail opening */
+:root[data-mode=rapho] #nav .ic{display:inline-grid;place-items:center;width:22px;height:22px;flex:none;margin-right:8px;color:#3ddc84}
+:root[data-mode=rapho].rp-sun #nav .ic{color:#c9b2ff}
+:root[data-mode=rapho] #nav a[aria-current] .ic{color:#fff;filter:drop-shadow(0 0 4px #3ddc84aa)}
+:root[data-mode=rapho].rp-sun #nav a[aria-current] .ic{filter:drop-shadow(0 0 4px #a78bfaaa)}
+.rp-ico{width:20px;height:20px;display:block}
+:root[data-mode=rapho] .mgrid .rp-ico{width:26px;height:26px;color:#3ddc84;margin:0 auto}
+:root[data-mode=rapho].rp-sun .mgrid .rp-ico{color:#c9b2ff}
+/* the flag beside each page title */
+.rp-flag{display:inline-block;width:46px;height:30px;vertical-align:-6px;margin-right:12px;transform-origin:4px 50%;animation:rpWave 3.4s ease-in-out infinite}
+.rp-flag svg{width:100%;height:100%;display:block;filter:drop-shadow(0 2px 2px #000a)}
+@keyframes rpWave{0%,100%{transform:skewY(0) rotate(0)}50%{transform:skewY(-3deg) rotate(1.5deg)}}
+/* katanas laid along the top edge of cards: pale, crimson, black, then gold and lilac */
+:root[data-mode=rapho] #view .card{--kat:url(assets/brand/katana-pale.svg)}
+:root[data-mode=rapho] #view .card:nth-child(4n+2){--kat:url(assets/brand/katana-crimson.svg)}
+:root[data-mode=rapho] #view .card:nth-child(4n+3){--kat:url(assets/brand/katana-black.svg)}
+:root[data-mode=rapho] #view .card:nth-child(4n+4){--kat:url(assets/brand/katana-lilac.svg)}
+:root[data-mode=rapho] #view .card:not(.card .card)::before{left:16px;top:-9px;width:min(300px,72%);height:18px;background:var(--kat) left center/contain no-repeat;box-shadow:none;filter:drop-shadow(0 2px 2px #000c);pointer-events:none;z-index:1}
+:root[data-mode=rapho] #view .card .card::before{display:none}
+/* the rank card wears three gold studs, like earrings */
+:root[data-mode=rapho] .hud.rph::after{content:"";position:absolute;right:14px;top:12px;width:30px;height:8px;pointer-events:none;
+ background:radial-gradient(circle,#ffe08a 0 2.2px,#a87a16 2.6px,transparent 3.2px) 0 0/10px 8px repeat-x;filter:drop-shadow(0 0 3px #f5c54288)}
+/* a sheathed katana under every page title */
+:root[data-mode=rapho] #view .vh{position:relative;padding-bottom:20px}
+:root[data-mode=rapho] #view .vh::after{content:"";position:absolute;left:0;bottom:2px;width:min(420px,90%);height:12px;background:url(assets/brand/katana-sheath.svg) left center/contain no-repeat;opacity:.9;pointer-events:none}
+/* action buttons are shiny emerald in both forms; purple stays the ground they sit on */
+:root[data-mode=rapho] .btn.p,:root[data-mode=rapho].rp-sun .btn.p{
+ background-image:linear-gradient(110deg,transparent 38%,#ffffff55 50%,transparent 62%),linear-gradient(180deg,#7df5b4 0,#22b864 16%,#0d6a37 58%,#063b1f 100%);
+ background-size:260% 100%,100% 100%;background-position:130% 0,0 0;border-color:#5ee89c;color:#f2fff7;text-shadow:0 1px 0 #03200f;
+ box-shadow:inset 0 1px 0 #ffffff70,inset 0 -2px 0 #00000055,0 0 12px #22c55e3a;transition:background-position .7s ease,filter .2s}
+:root[data-mode=rapho] .btn.p:hover{background-position:-30% 0,0 0;filter:brightness(1.08)}
+/* Sun form: clouds gather on the bottom corner of cards and drift */
+:root[data-mode=rapho].rp-sun #view .card:not(.rph):not(.card .card)::after{content:"";position:absolute;right:12px;bottom:-13px;width:96px;height:28px;pointer-events:none;z-index:1;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 28'%3E%3Cpath d='M6 24a7 7 0 0 1 6-11 9 9 0 0 1 16-5 10 10 0 0 1 18 1 8 8 0 0 1 14 2 9 9 0 0 1 16 3 7 7 0 0 1 14 10z' fill='%23f4efff' stroke='%237c5cc4' stroke-width='1.6'/%3E%3C/svg%3E") center/contain no-repeat;
+ animation:rpDrift 8s ease-in-out infinite alternate;filter:drop-shadow(0 3px 4px #0008)}
+:root[data-mode=rapho].rp-sun #view .card:nth-child(even):not(.rph)::after{right:auto;left:22px;animation-duration:10s}
+@keyframes rpDrift{from{transform:translateX(0)}to{transform:translateX(-14px)}}
+/* the figurehead avatar */
+.rp-fh .fh-rays{transform-origin:48px 44px;animation:fhSpin 26s linear infinite}
+.rp-fh .fh-face{transform-origin:48px 44px;animation:fhBob 3.2s ease-in-out infinite}
+.rp-fh .fh-puff{animation:fhPuff 5s ease-in-out infinite alternate}
+.rp-fh .fh-eye{animation:fhGlint 4s ease-in-out infinite}
+@keyframes fhSpin{to{transform:rotate(360deg)}}
+@keyframes fhBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-1.4px) scale(1.015)}}
+@keyframes fhPuff{from{transform:translateX(0)}to{transform:translateX(3px)}}
+@keyframes fhGlint{0%,90%,100%{opacity:1}95%{opacity:.25}}
+.brand .rp-snail .sn-eyes{animation:snLook 5s ease-in-out infinite;transform-origin:53px 8px}
+@keyframes snLook{0%,80%,100%{transform:translateX(0)}86%{transform:translateX(-1.6px)}93%{transform:translateX(1.4px)}}
+
+/* ----- the Set Sail opening ----- */
+#rpopen{position:fixed;inset:0;z-index:9999;cursor:pointer;overflow:hidden;transition:opacity .3s}
+#rpopen.out{opacity:0}
+#rpopen .ro-pan{position:absolute;inset:0;background:#000;z-index:1;transition:transform .9s cubic-bezier(.2,.7,.3,1),opacity .9s ease-in}
+#rpopen.open .ro-pan{transform:translate(var(--x),var(--y)) rotate(var(--r));opacity:0}
+#rpopen .ro-sky{position:absolute;inset:0;opacity:0;animation:roIn 1.4s 1s forwards;background:radial-gradient(ellipse at 68% 24%,#16402a,#06140d 55%,#010402)}
+#rpopen.ro-sun .ro-sky{background:radial-gradient(ellipse at 60% 26%,#8b5cf6,#3b1a78 55%,#140827)}
+#rpopen .ro-moon{position:absolute;left:58%;top:12%;width:34vmin;height:34vmin;border-radius:50%;background:radial-gradient(circle at 38% 34%,#fffdf4,#e9fff1 60%,#b8f0cf);box-shadow:0 0 60px 10px #3ddc8455;opacity:0;transform:translateY(30vh);animation:roMoon 2.4s 1s cubic-bezier(.2,.7,.3,1) forwards}
+#rpopen.ro-sun .ro-moon{background:radial-gradient(circle at 38% 34%,#fffdf4,#f3ecff 60%,#cdb8ff);box-shadow:0 0 80px 18px #e6dcff66}
+#rpopen .ro-star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:0;animation:roIn .8s 1.6s forwards}
+#rpopen .ro-star.a{left:14%;top:18%}#rpopen .ro-star.b{left:30%;top:8%}#rpopen .ro-star.c{left:86%;top:52%}
+#rpopen .ro-sea{position:absolute;left:0;right:0;bottom:0;height:26vh;opacity:0;animation:roIn 1s 1.1s forwards}
+#rpopen .ro-sea i{position:absolute;left:-80px;right:-80px;height:60px;background:radial-gradient(circle at 50% 100%,var(--c) 62%,transparent 64%) 0 0/90px 46px repeat-x;animation:roWave 3s linear infinite}
+#rpopen .ro-sea i:first-child{top:0;--c:#0e3322}#rpopen .ro-sea i:last-child{top:26px;--c:#06180f;animation-duration:2.2s;animation-direction:reverse}
+#rpopen .ro-sea::after{content:"";position:absolute;left:0;right:0;top:60px;bottom:0;background:#06180f}
+#rpopen.ro-sun .ro-sea i:first-child{--c:#f4efff}#rpopen.ro-sun .ro-sea i:last-child{--c:#d9ccff}#rpopen.ro-sun .ro-sea::after{background:#d9ccff}
+#rpopen .ro-sail{position:absolute;bottom:20vh;left:0;width:24vmin;color:#010402;transform:translateX(-30vw);animation:roSail 3s 1.2s cubic-bezier(.4,.1,.5,.9) forwards}
+#rpopen.ro-sun .ro-sail{color:#2a1450}
+#rpopen .ro-ship{width:100%;height:auto;animation:roBob 1.2s ease-in-out infinite}
+#rpopen .ro-cl{position:absolute;width:26vmin;height:9vmin;border-radius:999px;background:#fff;opacity:0;box-shadow:6vmin -3vmin 0 -1vmin #fff,-6vmin -2vmin 0 -2vmin #fff;animation:roCl 3.4s 1.2s ease-out forwards}
+#rpopen .ro-cl.a{left:6%;top:30%}#rpopen .ro-cl.b{left:70%;top:62%;animation-delay:1.5s}#rpopen .ro-cl.c{left:34%;top:14%;animation-delay:1.8s}
+#rpopen .ro-beat{position:absolute;left:50%;top:50%;width:16vmin;height:16vmin;margin:-8vmin 0 0 -8vmin;border-radius:50%;border:3px solid #3ddc84;z-index:3;opacity:0;animation:roBeat .55s 2 ease-out,roOut .3s 1.15s forwards}
+#rpopen.ro-sun .ro-beat{border-color:#c9b2ff}
+#rpopen .ro-w{position:absolute;font:400 9vmin/1 Bungee,Rubik,Impact,sans-serif;color:#fff;-webkit-text-stroke:2px #0b3d22;paint-order:stroke;text-shadow:4px 4px 0 #000;opacity:0;transform:scale(.3) rotate(-8deg)}
+#rpopen.ro-sun .ro-w{-webkit-text-stroke-color:#4c1d95;color:#fffdf4}
+#rpopen .ro-w.w0{left:12%;top:16%}#rpopen .ro-w.w1{right:12%;top:14%}#rpopen .ro-w.w2{right:14%;bottom:16%}#rpopen .ro-w.w3{left:14%;bottom:18%}
+#rpopen.cut .ro-w{opacity:1;transform:scale(1) rotate(-6deg);transition:transform .25s cubic-bezier(.3,1.8,.5,1),opacity .1s}
+#rpopen .ro-cuts{position:absolute;inset:0;width:100%;height:100%;z-index:2;pointer-events:none}
+#rpopen .ro-cuts path{fill:none;vector-effect:non-scaling-stroke;stroke-width:7px;stroke-linecap:round;stroke-dasharray:100;stroke-dashoffset:100}
+#rpopen .ro-cuts .c0{stroke:#f4f6fb}#rpopen .ro-cuts .c1{stroke:#d01a36}#rpopen .ro-cuts .c2{stroke:#111;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 1px #fff)}
+#rpopen.cut .ro-cuts path{transition:stroke-dashoffset .14s ease-out;stroke-dashoffset:0}
+#rpopen.cut .ro-cuts .c1{transition-delay:.08s}#rpopen.cut .ro-cuts .c2{transition-delay:.16s}
+#rpopen.open .ro-cuts{opacity:0;transition:opacity .6s .2s}
+#rpopen .ro-flash{position:absolute;inset:0;background:#fff;opacity:0;z-index:3;pointer-events:none}
+#rpopen.cut .ro-flash{animation:roFlash .09s .18s 1}
+#rpopen .ro-puffs{position:absolute;left:49%;top:50%;z-index:3}
+#rpopen .ro-puffs i{position:absolute;width:9vmin;height:9vmin;margin:-4.5vmin;border-radius:50%;background:#fff;box-shadow:0 0 0 3px #7c5cc4;opacity:0}
+#rpopen.cut .ro-puffs i{animation:roPomf .8s .2s ease-out forwards}
+#rpopen .ro-puffs i:nth-child(1){--dx:-22vmin;--dy:-10vmin}#rpopen .ro-puffs i:nth-child(2){--dx:20vmin;--dy:-14vmin}#rpopen .ro-puffs i:nth-child(3){--dx:24vmin;--dy:12vmin}#rpopen .ro-puffs i:nth-child(4){--dx:-18vmin;--dy:16vmin}#rpopen .ro-puffs i:nth-child(5){--dx:0;--dy:-24vmin}
+#rpopen .ro-poster{position:absolute;left:50%;top:50%;z-index:4;width:min(290px,72vw);padding:16px 18px 14px;text-align:center;color:#3a2414;
+ background:radial-gradient(ellipse at 30% 20%,#fbf3dc,#efdcb0 70%,#d9bd84);border:2px solid #5a3c24;box-shadow:0 18px 50px #000c,inset 0 0 30px #b08a4a66;
+ transform:translate(-50%,-160%) rotate(-6deg);opacity:0;display:flex;flex-direction:column;align-items:center;gap:4px}
+#rpopen.post .ro-poster{transition:transform .55s cubic-bezier(.3,1.5,.5,1),opacity .2s;transform:translate(-50%,-50%) rotate(-2deg);opacity:1}
+#rpopen .ro-wanted{font:400 44px/1 Bungee,Rubik,Impact,sans-serif;letter-spacing:.04em;color:#3a2414}
+#rpopen .ro-pic{width:132px;height:132px;padding:5px;background:#3a2414;margin:6px 0}
+#rpopen .ro-pic svg{width:100%;height:100%;display:block}
+#rpopen .ro-name{font:700 18px Rubik,sans-serif;text-transform:uppercase;letter-spacing:.08em}
+#rpopen .ro-form{font:600 13px Inter,sans-serif;opacity:.8}
+#rpopen .ro-bounty{font:400 30px/1.1 Bungee,Rubik,sans-serif;color:#2a1450;margin-top:4px}
+#rpopen.ro-blade .ro-bounty{color:#0b3d22}
+#rpopen .ro-poster small{font:500 12px Inter,sans-serif;opacity:.75}
+#rpopen .ro-cap{position:absolute;left:0;right:0;bottom:7vh;z-index:4;text-align:center;font:400 clamp(20px,4vmin,40px) Bungee,Rubik,sans-serif;color:#fff;letter-spacing:.08em;text-shadow:0 2px 0 #000,0 0 18px #3ddc8488;opacity:0;animation:roCap 2.4s 1.2s forwards}
+#rpopen.ro-sun .ro-cap{text-shadow:0 2px 0 #000,0 0 18px #c9b2ffaa}
+#rpopen .rl-skip{z-index:5}
+@keyframes roIn{to{opacity:1}}
+@keyframes roOut{to{opacity:0}}
+@keyframes roMoon{to{opacity:1;transform:translateY(0)}}
+@keyframes roSail{to{transform:translateX(110vw)}}
+@keyframes roBob{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-6px) rotate(2deg)}}
+@keyframes roWave{to{background-position:90px 0}}
+@keyframes roCl{0%{opacity:0;transform:translateX(-4vw)}30%{opacity:.85}100%{opacity:.85;transform:translateX(4vw)}}
+@keyframes roBeat{0%{opacity:.9;transform:scale(.6)}100%{opacity:0;transform:scale(1.5)}}
+@keyframes roFlash{0%,100%{opacity:0}40%{opacity:.75}}
+@keyframes roPomf{0%{opacity:1;transform:translate(0,0) scale(.3)}70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.3)}}
+@keyframes roCap{0%{opacity:0;transform:translateY(10px)}20%,80%{opacity:1;transform:none}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){
+ .rp-flag,.rp-fh .fh-rays,.rp-fh .fh-face,.rp-fh .fh-puff,.rp-fh .fh-eye,.brand .rp-snail .sn-eyes,:root[data-mode=rapho].rp-sun #view .card::after{animation:none!important}
+ :root[data-mode=rapho] .btn.p{transition:none}}
+/* logo and nav spacing for the snail and the page icons */
+:root[data-mode=rapho] .brand svg{width:36px;height:36px;margin-right:6px;overflow:visible;flex:none}
+:root[data-mode=rapho] #nav a{letter-spacing:.05em}
+:root[data-mode=rapho] #nav .ic{margin-right:6px}
+:root[data-mode=rapho] #nav .nl{min-width:0;overflow-wrap:anywhere}
+#rpopen .ro-cuts path{opacity:0}
+#rpopen.cut .ro-cuts path{opacity:1}
+#rpopen .ro-cuts path{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
+#rpopen .ro-cuts{clip-path:inset(0 100% 0 0)}
+#rpopen.cut .ro-cuts{clip-path:inset(0 0 0 0);transition:clip-path .16s ease-out}

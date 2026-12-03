@@ -17,7 +17,7 @@ async def main():
     async with async_playwright() as p:
         b=await p.chromium.launch(executable_path=os.environ.get('CHROME') or None,args=['--no-sandbox'])
         ctx=await b.new_context(viewport={'width':1300,'height':900});pg,errs=await boot(ctx)
-        await pg.evaluate("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10))}catch(e){};location.hash='accounts'");await pg.wait_for_timeout(300)
+        await pg.evaluate("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10));localStorage.setItem('mhap-rapho-open','off')}catch(e){};location.hash='accounts'");await pg.wait_for_timeout(300)
         for nm,ty,bal in [('Chequing','checking','2000'),('Savings','savings','1500')]:
             await pg.click('[data-a=addacc]');await pg.fill('input[name=name]',nm);await pg.select_option('form[data-form=acc] select[name=type]',ty);await pg.fill('input[name=bal]',bal);await pg.click('form[data-form=acc] button.p');await pg.wait_for_timeout(300)
         await pg.evaluate("location.hash='dashboard'")

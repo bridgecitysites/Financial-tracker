@@ -68,3 +68,19 @@ https://bridgecitysites.github.io/Financial-tracker/
 - **The page** sits on faint manga panel gutters and screentone, inked green in Blade form and violet in Sun form.
 - Everything here is our own art and our own drum pattern. Turn the motion off with your system's reduced-motion setting, and the sound off in Setup.
 
+
+## Rapho: final touches (December 2)
+- **Logo**: the crew's snail phone (emerald handset, gold spiral shell). **Avatar**: the ship's carved sun figurehead, calm by moonlight in Blade form and laughing in the Sun form.
+- **Page icons**: a Log Pose, treasure chest, coin pouch, ship's wheel and more, beside the Q W E R hotkeys. Every page title flies its own original skull flag.
+- **Katanas** lie along card edges in four colours (pale, crimson, black, gold and lilac); a sheathed katana sits under each page title; the rank card wears three gold studs. Action buttons are shiny emerald; in Sun form clouds gather on card corners.
+- **Ranks**: new pictures for Stowaway (barrel), Deckhand (mop and rope), Crow's Nest (was Lookout), the blade ranks (each blade its own colour) and Captain (coat and ship's wheel).
+- **Set Sail opening**: heartbeat into drums, a ship crosses a cloud sea under the moon, three katana cuts split the screen into manga panels, then your wanted poster. Plays only when your form changes (Blade to Sun or back). Setup > Set Sail opening turns it off or replays it.
+
+## Where each theme lives
+| Theme | Code | Styles | Art |
+|---|---|---|---|
+| Aniki (Dota 2) | `index.html` (search `Aniki`), `src/extra4.js`, `src/extra5.js` | `themes.css` (`data-mode=aniki`) | `assets/ranks/aniki`, `assets/sounds/aniki-*` |
+| Prio (vampire) | `index.html` (search `Prio`), `src/extra5.js` | `themes.css` (`data-mode=prio`) | `assets/ranks/prio`, `assets/ranks/prio-gifts`, `assets/sounds/prio-*` |
+| Donna Kiclaire | `index.html` (search `Donna`), `src/extra5.js` | `themes.css` (`data-mode=donna`) | `assets/tree`, `assets/sounds/donna-*` |
+| Rapho (One Piece) | `src/extra8.js`, `src/extra9.js`, `src/extra10.js` | `themes.css` (`data-mode=rapho`) | `assets/ranks/rapho`, `assets/brand`, `assets/icons-rapho`, `assets/flags-rapho`, `assets/sounds/rapho-*`; made by `tools/make-rapho-*.py` |
+All art is packed into `art.js` by `python3 tools/build-art.py`.

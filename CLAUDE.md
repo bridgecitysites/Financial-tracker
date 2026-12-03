@@ -24,6 +24,10 @@ Personal and family finance PWA. Static site on GitHub Pages (serves `main`), Su
   - The manga page (panel gutters and screentone) is pure CSS on the body in `themes.css`, so it cannot disturb layout or stacking
   - Hooks wrap `A.viok` and `FM.tx`, not `entrySnd` (that one is a `const` and cannot be reassigned)
   - Tests pre-set `mhap-rapho-day` so the leap does not cover the UI they are clicking; `run12.py` deliberately leaves it unset
+- Rapho final (`src/extra10.js`): snail-phone logo (`rp-snail`, replaces the crest; the drummer figure now only flies in the moon leap), figurehead avatars, page icons (`ri-<page>`, swapped into `NICON` only for this theme), page flags (`rf-<page>`, put into `.vh h1`), katana card edges and sheath under `.vh` (`assets/brand/katana-*.svg`, CSS only), emerald `.btn.p`, Sun-form clouds, and the Set Sail opening `rpOpen()`
+  - Art: `python3 tools/make-rapho-final.py` (also redraws rank emblems 01-06 and 08 inside the pack's frames) then `build-art.py`. Rank 3 is now Crow's Nest
+  - The opening plays when the form differs from `mhap-rapho-form-<uid>` (first visit counts), only on the current month; `mhap-rapho-open`=`off` disables it (Setup), and every test except `run12.py` sets that. The daily leap and the Sun-wake leap are gone; the leap is a Setup button
+  - `tests/shot_rapho.py` takes screenshots of both forms and the opening (not a pass/fail test)
 - Cursors: the pack's cursors are in `assets/cursors/`; the earlier set is kept in `assets/cursors-old/`
 - Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone), `run12.py` (crest, moon leap, the two styles)
 
