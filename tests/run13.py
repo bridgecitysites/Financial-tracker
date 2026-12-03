@@ -37,9 +37,10 @@ async def main():
         # a join link fills in the code
         await pg.goto('file://'+ROOT+'/index.html?join=zz99yy88');await pg.wait_for_timeout(1200)
         print('hotkey list mentions G:', 'G' in await pg.evaluate("document.querySelector('#nav a[href=\"#famsettings\"] kbd').textContent"))
-        print('update button in header:',await pg.evaluate("!!document.querySelector('header [data-a=appupdate]')"),(await pg.inner_text('#updb')).strip())
+        print('no Update in the header:',not await pg.evaluate("!!document.querySelector('header [data-a=appupdate]')"))
+        await pg.evaluate("location.hash='setup'");await pg.wait_for_timeout(500)
         await pg.evaluate("window.__noReload=true")
-        await pg.click('#updb');await pg.wait_for_timeout(1200)
+        await pg.click('#updset [data-a=appupdate]');await pg.wait_for_timeout(1200)
         print('update ran:',await pg.evaluate("window.__updated===true"),'flag for after reload:',await pg.evaluate("sessionStorage.getItem('mhap-updated')"))
         await pg.evaluate("location.hash='setup'");await pg.wait_for_timeout(500)
         print('setup update card:',await pg.evaluate("!!document.querySelector('#updset [data-a=appupdate]')"),(await pg.inner_text('#updset p')).split('.')[0])

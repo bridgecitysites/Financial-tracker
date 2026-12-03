@@ -3,7 +3,7 @@
    the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
    The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
    version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
-const APPV='mhap-v18';
+const APPV='mhap-v19';
 const UPD={avail:false,busy:false};
 async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
