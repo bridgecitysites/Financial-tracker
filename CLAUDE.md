@@ -17,8 +17,15 @@ Personal and family finance PWA. Static site on GitHub Pages (serves `main`), Su
 - Phone (`src/extra7.js`, `phone.css`): `html.phone` shows the bottom tab bar and More sheet; `LAY` in `mhap-layout` is auto/phone/desktop (Setup > Layout); on a phone forced to desktop a "Phone version" pill (`#deskpill`) returns
 - Donna tree: 11 stages in `TREE`; blessing keys `tree0`..`tree10`, so tests pre-set them in `mhap-bless-<uid>`
 - Rapho (`src/extra8.js`): Blade form (ranks 0-5, green/black) then Sun form (rank 6+, purple/white), `html.rp-sun`; art made by `python3 tools/make-rapho-art.py` then `build-art.py`; sounds `assets/sounds/rapho-*.mp3`. Characters are original, not Luffy or Zoro
+- Rapho part two (`src/extra9.js`): the crest, the moon leap and the two drawing styles
+  - Crest figure: Kumo the cloud drummer, `tools/make-rapho-silhouette.py` -> `assets/brand/` -> art keys `rp-sil`, `rp-par`. The owner can override it with their own file: Setup > Crest picture, stored in `mhap-rapho-sil`
+  - Moon leap (`rpLeap`): full-screen night sky, the figure arcs over the moon, `assets/sounds/rapho-drums.mp3` (built by `tools/make-rapho-drums.py`). Plays at most once a calendar day (`mhap-rapho-day`), always when the Sun form first wakes (`mhap-rapho-sun-<uid>`) and from the Setup button. Click, Esc, space or enter skips it
+  - The two styles (`rpFx`): Blade is a cut frame, lightning and green flame; Sun is squash-and-stretch, cloud puffs and a shouted word. `rsVal` decides which: a batch of new rows that leaves you up gets the Sun, down gets the Blade. `mhap-rapho-fx` is the Setup dial (both/blade/sun). One beat per 700 ms, and nothing at all under reduced motion, so it can never strobe
+  - The manga page (panel gutters and screentone) is pure CSS on the body in `themes.css`, so it cannot disturb layout or stacking
+  - Hooks wrap `A.viok` and `FM.tx`, not `entrySnd` (that one is a `const` and cannot be reassigned)
+  - Tests pre-set `mhap-rapho-day` so the leap does not cover the UI they are clicking; `run12.py` deliberately leaves it unset
 - Cursors: the pack's cursors are in `assets/cursors/`; the earlier set is kept in `assets/cursors-old/`
-- Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone)
+- Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone), `run12.py` (crest, moon leap, the two styles)
 
 ## Secrets
 - `config.js` holds only the Supabase URL and publishable key. Never commit the secret key, service_role key, database password or AI keys; AI keys live in Edge Function secrets

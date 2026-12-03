@@ -15,7 +15,7 @@ async def main():
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
         await pg.goto(U);await pg.wait_for_timeout(600)
         await pg.fill('input[name=email]','marcus@example.com');await pg.fill('input[name=pw]','password123');await pg.click('form[data-form=signin] button.p');await pg.wait_for_timeout(800)
-        await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(500)
+        await pg.evaluate("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10))}catch(e){};location.hash='dashboard'");await pg.wait_for_timeout(500)
         await pg.click('.ava-btn',force=True);await pg.wait_for_timeout(500)
         s=await pg.evaluate("window.__say");print('greeting spoken:',len(s)>0,s[:1])
         await pg.fill('#ava textarea','Can I afford a 600 dollar ring?');await pg.click('.ava-send');await pg.wait_for_timeout(1200)

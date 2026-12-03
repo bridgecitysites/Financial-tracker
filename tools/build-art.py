@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Packs assets/**/*.svg into art.js (window.MHAP_ART) so the app can inline the art and animate its parts with CSS.
 Run after changing any SVG in assets/:  python3 tools/build-art.py
-Keys: av-day av-night av-donna av-prio av-prio-r | md0-7 (Aniki medals) | cr0-10 (Prio crests) | gf0-10 (Prio gifts) | fr0-8 (fruits) | rp0-10 (Rapho emblems) | av-rapho av-rapho-s | tree"""
+Keys: av-day av-night av-donna av-prio av-prio-r | md0-7 (Aniki medals) | cr0-10 (Prio crests) | gf0-10 (Prio gifts) | fr0-8 (fruits) | rp0-10 (Rapho emblems) | av-rapho av-rapho-s | rp-sil rp-par (Rapho crest figure) | tree"""
 import glob, json, os, re
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 A = os.path.join(ROOT, 'assets')
@@ -18,6 +18,8 @@ for pre, folder in (('md', 'ranks/aniki'), ('cr', 'ranks/prio'), ('gf', 'ranks/p
     for i, f in enumerate(sorted(glob.glob(f'{A}/{folder}/*.svg'))):
         art[f'{pre}{i}'] = tidy(open(f, encoding='utf-8').read())
 art['tree'] = tidy(open(f'{A}/tree/mustard-tree-stages.svg', encoding='utf-8').read())
+for k, f in {'rp-sil': 'rapho-silhouette', 'rp-par': 'rapho-parchment'}.items():
+    art[k] = tidy(open(f'{A}/brand/{f}.svg', encoding='utf-8').read())
 want = {'md': 8, 'cr': 11, 'gf': 11, 'fr': 9, 'rp': 11}
 for p, n in want.items():
     assert all(f'{p}{i}' in art for i in range(n)), f'missing {p} art'

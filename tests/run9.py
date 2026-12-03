@@ -20,7 +20,7 @@ async def main():
         pg=await ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)));pg.on('requestfailed',lambda r:errs.append('failed:'+r.url[:90]) if 'fonts.g' not in r.url else None)
         await pg.goto(U);await pg.wait_for_timeout(600)
         await pg.fill('input[name=email]','marcus@example.com');await pg.fill('input[name=pw]','password123');await pg.click('form[data-form=signin] button.p');await pg.wait_for_timeout(800)
-        await pg.evaluate("location.hash='accounts'");await pg.wait_for_timeout(300)
+        await pg.evaluate("try{localStorage.setItem('mhap-rapho-day',new Date().toISOString().slice(0,10))}catch(e){};location.hash='accounts'");await pg.wait_for_timeout(300)
         for nm,ty,bal in [('Chequing','checking','2000'),('Savings','savings','1500')]:
             await pg.click('[data-a=addacc]');await pg.fill('input[name=name]',nm);await pg.select_option('form[data-form=acc] select[name=type]',ty);await pg.fill('input[name=bal]',bal);await pg.click('form[data-form=acc] button.p');await pg.wait_for_timeout(400)
         print('art pieces loaded:',await pg.evaluate("Object.keys(window.MHAP_ART).length"))

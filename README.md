@@ -60,3 +60,11 @@ https://bridgecitysites.github.io/Financial-tracker/
 - **Avatar voice**: each message has a read-aloud button, and Setup has a sound test.
 - **Donna Kiclaire**: tidier page, and the mustard seed now grows through 11 steps.
 - **Phone version**: bottom tab bar and More sheet. Setup > Layout lets you choose Auto, Phone or Desktop; a "Phone version" button brings you back.
+
+## Rapho: the crest, the leap and the two styles (December 2)
+- **The crest** is Kumo, the Rapho crew's cloud drummer, mid-leap inside a moon, top left. Tap it and he hops. Setup > Crest picture lets you point it at your own image file instead.
+- **The moon leap** plays him arcing over a full moon while the drums come up. Once a day, again the first time the Sun form wakes, and any time from the Setup button. Any click or key skips it.
+- **Two ways of drawing.** Money going out is drawn the hard way: a cut frame, lightning and green flame. Money kept or earned is drawn the soft way: the card squashes and springs, cloud puffs burst and a word is shouted. Setup lets you pick Both, Blade only or Sun only.
+- **The page** sits on faint manga panel gutters and screentone, inked green in Blade form and violet in Sun form.
+- Everything here is our own art and our own drum pattern. Turn the motion off with your system's reduced-motion setting, and the sound off in Setup.
+

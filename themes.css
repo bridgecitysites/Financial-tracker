@@ -761,3 +761,93 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 :root[data-mode=donna] *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-donna.png) 1 1,auto}
 :root[data-mode=rapho]:not(.rp-sun) *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-rapho.png) 1 1,auto}
 :root[data-mode=rapho].rp-sun *:not(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file])):not(textarea){cursor:url(icons/cursor-rapho-sun.png) 1 1,auto}
+
+/* ===== Rapho, part two: the manga page, the two drawing styles and the moon leap ===== */
+/* The page itself: panel gutters and screentone painted straight onto the body, so the layer
+   cannot disturb the app's layout or stacking. Blade form inks it green, Sun form violet. */
+:root[data-mode=rapho]{--rp-tone:rgba(61,220,132,.075);--rp-gut:rgba(61,220,132,.10);--rp-say:#3ddc84}
+:root[data-mode=rapho].rp-sun{--rp-tone:rgba(201,178,255,.085);--rp-gut:rgba(201,178,255,.13);--rp-say:#d9c9ff}
+:root[data-mode=rapho] body{background:
+ radial-gradient(circle at 1px 1px,var(--rp-tone) 1.1px,transparent 1.7px) 0 0/7px 7px fixed,
+ repeating-linear-gradient(90deg,transparent 0 37%,var(--rp-gut) 37% calc(37% + 2px),transparent calc(37% + 2px) 71%,var(--rp-gut) 71% calc(71% + 2px),transparent calc(71% + 2px) 100%) fixed,
+ repeating-linear-gradient(0deg,transparent 0 236px,var(--rp-gut) 236px 239px,transparent 239px 100%) fixed,
+ radial-gradient(900px 500px at 0% 100%,#0f5a3033,transparent 60%),
+ radial-gradient(900px 500px at 100% 0%,#7c3aed2e,transparent 60%),#07050d}
+:root[data-mode=rapho] .card{box-shadow:0 0 0 2px #0009,6px 6px 0 -1px var(--rp-gut)}
+
+/* --- the crest: our drummer inside a moon, top left --- */
+:root[data-mode=rapho] .brand svg{overflow:visible}
+.rb-fig{transform-origin:50% 60%}
+.rb-fig.hop{animation:rbHop .6s cubic-bezier(.3,1.5,.5,1)}
+@keyframes rbHop{0%{transform:translateY(0) rotate(0)}35%{transform:translateY(-5px) rotate(-10deg) scale(1.1)}100%{transform:translateY(0) rotate(0)}}
+.rs-img{width:100%;height:100%;object-fit:contain;display:block}
+.rs-sil{width:100%;height:100%;display:block;color:currentColor}
+
+/* --- the effects layer --- */
+#rpfx{position:fixed;inset:0;pointer-events:none;z-index:120;overflow:hidden}
+/* Blade: one cut frame, lightning, a green flame sweep. One flash only, well short of a strobe. */
+.rp-hit{position:absolute;inset:0;animation:rhFrame .62s ease-out forwards}
+.rp-hit svg{position:absolute;inset:0;width:100%;height:100%}
+.rh-bolt{fill:#eafff3;opacity:0;animation:rhBolt .42s ease-out .04s forwards;transform-origin:50% 50%}
+.rh-slash{stroke:#3ddc84;stroke-width:3;fill:none;opacity:0;animation:rhSlash .38s ease-out forwards;vector-effect:non-scaling-stroke}
+.rh-slash.s2{stroke:#eafff3;animation-delay:.07s}
+.rh-flame{position:absolute;inset:0;background:linear-gradient(118deg,transparent 38%,#3ddc8455 48%,#eafff399 52%,#3ddc8455 56%,transparent 66%);opacity:0;animation:rhFlame .52s ease-out forwards}
+@keyframes rhFrame{0%{background:#eafff3cc}11%{background:#eafff3cc}12%{background:transparent}100%{background:transparent}}
+@keyframes rhBolt{0%{opacity:0;transform:scale(.7)}18%{opacity:.95;transform:scale(1.06)}100%{opacity:0;transform:scale(1.14)}}
+@keyframes rhSlash{0%{opacity:0;stroke-dasharray:0 240;stroke-dashoffset:0}22%{opacity:1}100%{opacity:0;stroke-dasharray:240 0}}
+@keyframes rhFlame{0%{opacity:0;transform:translateX(-14%)}30%{opacity:.85}100%{opacity:0;transform:translateX(14%)}}
+/* Sun: cloud puffs, and the card it lands on squashes and springs back */
+.rp-pomf{position:absolute;width:0;height:0}
+.rp-pomf i{position:absolute;width:34px;height:34px;margin:-17px;border-radius:50%;background:radial-gradient(circle at 36% 34%,#fff,#d9c9ff 62%,#b79bff);opacity:0;animation:rpPuff .74s cubic-bezier(.2,.9,.3,1) forwards}
+.rp-pomf i:nth-child(1){--dx:-54px;--dy:-30px}
+.rp-pomf i:nth-child(2){--dx:52px;--dy:-22px;animation-delay:.05s;width:26px;height:26px;margin:-13px}
+.rp-pomf i:nth-child(3){--dx:-18px;--dy:-58px;animation-delay:.09s;width:22px;height:22px;margin:-11px}
+.rp-pomf i:nth-child(4){--dx:34px;--dy:34px;animation-delay:.13s;width:18px;height:18px;margin:-9px}
+@keyframes rpPuff{0%{opacity:0;transform:translate(0,0) scale(.3)}25%{opacity:.95}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(1.5)}}
+.rp-squash{animation:rpSquash .56s cubic-bezier(.3,1.4,.4,1)}
+@keyframes rpSquash{0%{transform:scale(1,1)}22%{transform:scale(1.06,.9)}48%{transform:scale(.97,1.07)}72%{transform:scale(1.02,.98)}100%{transform:scale(1,1)}}
+/* the shouted word, lettered the way the form is drawn */
+.rp-word{position:absolute;transform:translate(-50%,-50%) rotate(-7deg);font:400 clamp(24px,5.4vw,42px)/1 Bungee,Impact,system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap;pointer-events:none;animation:rpWord .94s cubic-bezier(.2,.9,.3,1) forwards}
+.rp-word.blade{color:#eafff3;-webkit-text-stroke:3px #06130c;text-shadow:4px 4px 0 #3ddc84}
+.rp-word.sun{color:#fff;-webkit-text-stroke:3px #2a1450;text-shadow:4px 4px 0 #a855f7}
+@keyframes rpWord{0%{opacity:0;transform:translate(-50%,-50%) rotate(-7deg) scale(.4)}22%{opacity:1;transform:translate(-50%,-50%) rotate(-7deg) scale(1.16)}38%{transform:translate(-50%,-50%) rotate(-7deg) scale(1)}100%{opacity:0;transform:translate(-50%,-150%) rotate(-7deg) scale(1)}}
+
+/* --- the moon leap: he crosses the sky while the drums come up --- */
+#rpleap{position:fixed;inset:0;z-index:260;overflow:hidden;cursor:pointer;animation:rlIn .3s ease-out}
+#rpleap.out{animation:rlOut .28s ease-in forwards}
+@keyframes rlIn{from{opacity:0}to{opacity:1}}
+@keyframes rlOut{to{opacity:0}}
+.rl-sky{position:absolute;inset:0;background:radial-gradient(1200px 700px at 62% 36%,#3b1d78,#1a0b3a 52%,#090418 100%)}
+.rl-moon{position:absolute;left:50%;top:40%;width:min(46vmin,330px);aspect-ratio:1;margin:-23vmin 0 0 -23vmin;border-radius:50%;
+ background:radial-gradient(circle at 38% 34%,#fffdf6,#f3ecd8 58%,#cdbfa0);box-shadow:0 0 90px 30px #e9ddff44,0 0 220px 80px #8b5cf62e;animation:rlMoon 2.4s ease-out}
+@keyframes rlMoon{from{transform:translateY(26px) scale(.9);opacity:.6}to{transform:none;opacity:1}}
+.rl-star{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:rlTw 1.8s ease-in-out infinite}
+.rl-star.a{left:18%;top:22%}.rl-star.b{left:78%;top:18%;animation-delay:.5s}.rl-star.c{left:30%;top:72%;animation-delay:1s}
+@keyframes rlTw{0%,100%{opacity:.25;transform:scale(.7)}50%{opacity:.95;transform:scale(1.2)}}
+.rl-fig{position:absolute;left:50%;top:42%;width:min(34vmin,250px);aspect-ratio:1;margin:-17vmin 0 0 -17vmin;color:#0a0418;animation:rlFly 2.4s cubic-bezier(.3,.05,.5,1) forwards}
+.rl-fig .rs-sil,.rl-fig .rs-img{filter:drop-shadow(0 0 18px #c9b2ff66)}
+@keyframes rlFly{
+ 0%{transform:translate(-44vw,24vh) scale(.42) rotate(-16deg);opacity:0}
+ 14%{opacity:1}
+ 50%{transform:translate(0,-5vh) scale(1) rotate(-3deg);opacity:1}
+ 84%{opacity:1}
+ 100%{transform:translate(44vw,18vh) scale(.5) rotate(11deg);opacity:0}}
+.rl-cap{position:absolute;left:0;right:0;bottom:15%;margin:0;text-align:center;color:#efe6ff;font:600 clamp(15px,3.4vw,22px)/1.4 Inter,system-ui,sans-serif;letter-spacing:.14em;text-transform:uppercase;opacity:0;animation:rlCap 2.4s ease-out forwards}
+@keyframes rlCap{0%,24%{opacity:0;transform:translateY(10px)}46%{opacity:.95;transform:none}82%{opacity:.95}100%{opacity:0}}
+.rl-skip{position:absolute;right:16px;bottom:16px;min-height:44px;padding:0 18px;border-radius:999px;border:1px solid #ffffff44;background:#ffffff18;color:#efe6ff;font:600 15px Inter,system-ui,sans-serif;cursor:pointer}
+.rl-skip:hover{background:#ffffff2e}
+
+/* --- Setup: motion style and your own crest picture --- */
+.rpset{margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
+.rpset h3{margin:12px 0 4px}
+.rpset .hint{margin:0 0 8px;font-size:13px;opacity:.8;line-height:1.45}
+.rpset .row{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
+.rpsil{display:block;margin:0 0 10px}
+.rpsil span{display:block;font-size:13px;opacity:.8;margin-bottom:4px}
+.rpsil input{width:100%;min-height:44px;border-radius:8px;border:1px solid var(--rule2);background:var(--panel);color:var(--ink);font:14px ui-monospace,SFMono-Regular,Menlo,monospace;padding:0 10px}
+.rpprev{width:104px;height:104px;margin-top:6px;padding:8px;border-radius:12px;border:1px solid var(--rule2);background:#f2e2ba;color:#140b05}
+
+@media(prefers-reduced-motion:reduce){
+ .rb-fig.hop,.rp-hit,.rp-pomf i,.rp-squash,.rp-word,.rl-fig,.rl-moon,.rl-cap,.rl-star{animation:none}
+ .rl-fig{opacity:1;transform:none}.rl-cap{opacity:.95}
+}
