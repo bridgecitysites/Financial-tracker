@@ -21,5 +21,5 @@ A.gopage=el=>{closeM();location.hash=el.dataset.k};
 A.more=()=>{const r=(location.hash||'#dashboard').slice(1)||'dashboard';
  modal(`<div class="sheet" data-notr><div class="grab" aria-hidden="true"></div><div class="mgrid">${NAV.map(([k,l])=>`<button type="button" data-a="gopage" data-k="${k}"${r===k?' aria-current="page"':''}><span aria-hidden="true">${NICON[k]||''}</span><b>${esc(T(l))}</b></button>`).join('')}</div>
  <h3>${L('Theme','Thème')}</h3>${themeTiles()}
- <div class="mact"><button type="button" class="btn" data-a="undo">↶ ${L('Undo','Annuler')}</button><button type="button" class="btn" data-a="lang">${LANG==='fr'?'English':'Français'}</button><button type="button" class="btn" data-a="laydesk">🖥 ${L('Desktop version','Version ordinateur')}</button></div>
+ <div class="mact"><button type="button" class="btn" data-a="undo">↶ ${L('Undo','Annuler')}</button><button type="button" class="btn" data-a="lang">${LANG==='fr'?'English':'Français'}</button><button type="button" class="btn" data-a="laydesk">🖥 ${L('Desktop version','Version ordinateur')}</button><button type="button" class="btn upd" data-a="appupdate">⟳ <span class="ul">${L('Update','Mettre à jour')}</span></button></div>
  <button type="button" class="btn" data-a="close">${L('Close','Fermer')}</button></div>`)};

@@ -980,3 +980,9 @@ body.editing .ed:hover,body.editing .ed:focus{background:color-mix(in srgb,var(-
 #rpopen .ro-cuts path{stroke-dasharray:none;stroke-dashoffset:0;transition:none}
 #rpopen .ro-cuts{clip-path:inset(0 100% 0 0)}
 #rpopen.cut .ro-cuts{clip-path:inset(0 0 0 0);transition:clip-path .16s ease-out}
+
+/* the Update button: a small dot when a newer version is waiting */
+.btn.upd{position:relative}
+.btn.upd.upnew::after{content:"";position:absolute;top:4px;right:4px;width:8px;height:8px;border-radius:50%;background:#22c55e;box-shadow:0 0 0 2px var(--bg,#fff);animation:updPulse 1.6s ease-in-out infinite}
+@keyframes updPulse{50%{transform:scale(1.4)}}
+@media (prefers-reduced-motion:reduce){.btn.upd.upnew::after{animation:none}}

@@ -170,6 +170,7 @@ ICONS = {
  'invest':     f'<ellipse cx="12" cy="18" rx="7" ry="2.6" {S}/><path d="M5 18v-3m14 3v-3" {S}/><ellipse cx="12" cy="15" rx="7" ry="2.6" {S}/><path d="M5 15v-3m14 3v-3" {S}/><ellipse cx="12" cy="11" rx="7" ry="2.6" {S}/><path d="M17 3l2 2 2-2" {S}/>',
  'plan':       f'<path d="M2 18h20M6 18a6 6 0 0 1 12 0" {S}/><path d="M12 6v2M5.6 9.6l1.4 1.4M18.4 9.6 17 11M3 14h2M19 14h2" {S}/><path d="M5 21h14" {S} opacity=".6"/>',
  'assistant':  f'<path d="M3 19c0-2 3-3 7-3h5c2 0 3-1 3-3V8c0-2 1.6-3 3-2.4 1 .6 1 2.4.4 4L20 15c-.4 3-2 5-5 5H4c-.6 0-1-.4-1-1z" {S}/><circle cx="10" cy="11" r="5" {S}/><path d="M10 11m0 0a1.6 1.6 0 1 1 1.6 1.6 3 3 0 0 1-3-3" stroke="currentColor" stroke-width="1.2" fill="none"/><path d="M19 6l-1-3M21 6l1-3" {S}/>',
+ 'famsettings': f'<circle cx="12" cy="12" r="9" {S}/><path d="M12 3l2 9-2 9-2-9zM3 12l9-2 9 2-9 2z" {S}/><circle cx="12" cy="12" r="1.4" fill="currentColor"/>',
  'setup':      f'<circle cx="12" cy="12" r="8" {S}/><circle cx="12" cy="12" r="4.6" {S}/><circle cx="12" cy="12" r="1.4" fill="currentColor"/><path d="M19.6 15c2 1 2.4 3 1.4 5" {S}/>',
 }
 for k, v in ICONS.items():
@@ -199,7 +200,7 @@ def skull(top):
     else:  # a cloud cap
         s += f'<path d="M13.4 6.6a2.6 2.6 0 0 1 3-3 3.4 3.4 0 0 1 6-.6 2.8 2.8 0 0 1 4.4 3.4z" fill="#d9ccff" stroke="#000" stroke-width=".6"/>'
     return s
-PAGES = ['dashboard', 'accounts', 'transactions', 'budget', 'family', 'familyview', 'cashflow', 'recurring', 'goals', 'debt', 'invest', 'plan', 'assistant', 'setup']
+PAGES = ['dashboard', 'accounts', 'transactions', 'budget', 'family', 'familyview', 'cashflow', 'recurring', 'goals', 'debt', 'invest', 'plan', 'assistant', 'setup', 'famsettings']
 ITEMS = ['katana', 'key', 'quill', 'oar', 'anchor', 'spyglass', 'mallet']
 for i, pg in enumerate(PAGES):
     it, top = ITEMS[i % 7], ('sun' if i < 7 else 'cloud')

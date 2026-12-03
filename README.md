@@ -84,3 +84,8 @@ https://bridgecitysites.github.io/Financial-tracker/
 | Donna Kiclaire | `index.html` (search `Donna`), `src/extra5.js` | `themes.css` (`data-mode=donna`) | `assets/tree`, `assets/sounds/donna-*` |
 | Rapho (One Piece) | `src/extra8.js`, `src/extra9.js`, `src/extra10.js` | `themes.css` (`data-mode=rapho`) | `assets/ranks/rapho`, `assets/brand`, `assets/icons-rapho`, `assets/flags-rapho`, `assets/sounds/rapho-*`; made by `tools/make-rapho-*.py` |
 All art is packed into `art.js` by `python3 tools/build-art.py`.
+
+## Family settings and the Update button (December 2)
+- **Family settings** is now its own page (Family settings in the menu, hotkey G). It lists everyone in the family, always shows the invite code, and adds an invite link, a copy/share invite message and an email to several people at once. There is no limit on how many people join; each makes their own account. The person who started the family can remove someone; anyone can leave. Names, cost sharing, categories, bills and goals moved here from the bottom of the Family page.
+- **One-time database step:** to allow removing members, open Supabase > SQL editor, paste all of `supabase/setup.sql` and run it. It is safe to run again; nothing is deleted.
+- **Update button** (⟳, top right; in the More sheet on phones): saves your changes, fetches the newest version of the app and reloads your data. A green dot appears on it when a new version is waiting. The app also now checks for new files on every load, so releases show up straight away.

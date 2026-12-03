@@ -10,7 +10,7 @@ Personal and family finance PWA. Static site on GitHub Pages (serves `main`), Su
 - Art: `assets/**/*.svg` are sources; `python3 tools/build-art.py` packs them into `art.js` (`window.MHAP_ART`, keys `md0-7` medals, `cr0-10` crests, `gf0-10` gifts, `fr0-8` fruits, `tree`, `av-*`). `src/extra5.js` inlines them (`artSvg`, `artMedal`, `artTree`) and holds sounds (`snd`, saved per device in `mhap-snd`), click ripples and the Aniki rank-up / Donna bloom / Prio ceremony effects. Old hand-drawn SVGs remain as fallbacks if `art.js` is missing. Motion is in `mhap-effects.css` and depends on class names inside the SVGs
 - `themes.css` - Aniki (Dota 2), Prio (vampire), Donna Kiclaire (faith), Rapho (Gear 5 purple/white + Zoro green/black); selected by `html[data-mode]`
 - `icons/cursor-*.svg` are the sources for the theme cursors; run `python3 tests/cursors.py` to regenerate the 32x32 PNGs. The hotspot is set in `themes.css` (`url(...) x y`)
-- `sw.js` - bump `CACHE` on every release; add new static files to `SHELL`
+- `sw.js` - bump `CACHE` on every release **and `APPV` in `src/extra12.js`/index.html to the same value** (the Update button compares them); add new static files to `SHELL`. Own files are network-first (`cache:'no-cache'`), so a release shows on the next load; the cache is only the offline fallback
 - `supabase/functions/ai/index.ts` - changes only go live when the owner redeploys it in the Supabase dashboard (update the existing `ai` function's code)
 
 - Voice (`src/extra6.js`): `say()` picks a voice, splits into sentences, keeps Chrome speech alive; every avatar message has a read button (`A.avread`); Setup has a test button (`avtest`)
@@ -28,8 +28,10 @@ Personal and family finance PWA. Static site on GitHub Pages (serves `main`), Su
   - Art: `python3 tools/make-rapho-final.py` (also redraws rank emblems 01-06 and 08 inside the pack's frames) then `build-art.py`. Rank 3 is now Crow's Nest
   - The opening plays when the form differs from `mhap-rapho-form-<uid>` (first visit counts), only on the current month; `mhap-rapho-open`=`off` disables it (Setup), and every test except `run12.py` sets that. The daily leap and the Sun-wake leap are gone; the leap is a Setup button
   - `tests/shot_rapho.py` takes screenshots of both forms and the opening (not a pass/fail test)
+- Family settings page (`src/extra11.js`, route `famsettings`, hotkey G): people list, invite code always shown, invite link (`?join=CODE` pre-fills the Join form), copy/share message, email several people (mailto with bcc), owner removes members via the `remove_member` RPC (in `supabase/setup.sql`; the owner must run that file again in the Supabase SQL editor), Leave family. `FAMSET_BODY` holds the shared settings that used to be a `<details>` at the bottom of Family. Members who left keep their entries but are `gone` and no longer share costs
+- Update button (`src/extra12.js`, `#updb` in the header and in the phone More sheet): saves, updates the service worker, clears caches, re-downloads files with `cache:'reload'`, reloads (which re-reads data). Checks `sw.js` on load, on return and every 30 min and marks the button when a newer version is waiting. Tests set `window.__noReload`
 - Cursors: the pack's cursors are in `assets/cursors/`; the earlier set is kept in `assets/cursors-old/`
-- Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone), `run12.py` (crest, moon leap, the two styles)
+- Tests also: `run10.py` (voice), `run11.py` (Rapho, Donna steps, phone), `run12.py` (Rapho opening, logo, the two styles), `run13.py` (Family settings, invites, remove member, Update button)
 
 ## Secrets
 - `config.js` holds only the Supabase URL and publishable key. Never commit the secret key, service_role key, database password or AI keys; AI keys live in Edge Function secrets

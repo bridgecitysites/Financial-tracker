@@ -268,6 +268,7 @@ body.signedout #nav,body.signedout .top .month,body.signedout .top .btn:not(#lan
 <button class="btn" data-a="save" id="saveb">Loading&hellip;</button>
 <button class="btn p" data-a="addtx"><span aria-hidden="true">+</span><span class="hide-s">Add transaction</span><span class="show-s">Add</span></button>
 <button class="btn" data-a="lang" id="langb" lang="fr" data-notr>Français</button>
+<button class="btn upd" data-a="appupdate" id="updb" title="Get the newest version and reload your data"><span aria-hidden="true">⟳</span><span class="ul hide-s">Update</span></button>
 </header>
 <div class="shell"><nav id="nav" aria-label="Sections"></nav><main id="view"><p class="mute">Loading your money&hellip;</p></main></div>
 <div id="modal" class="modal" hidden></div>
@@ -304,7 +305,7 @@ const LIAB=new Set(['credit','loan']),HOLD=new Set(['invest','retire','crypto'])
 const CLASSES=['Canadian equity','US equity','Intl equity','Bonds','Cash','Crypto','Other'];
 const CCOL={'Canadian equity':'#d6452f','US equity':'#2f6fde','Intl equity':'#0fa3b1','Bonds':'#7a5af5','Cash':'#8f9c22','Crypto':'#d9a90f','Other':'#5b6b7a'};
 const CURS=['CAD','USD','EUR','GBP','AUD','NZD','CHF','JPY','INR','MXN'];
-const NAV=[['dashboard','Overview'],['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['family','Family'],['familyview','Family overview'],['cashflow','Cash flow & reports'],['recurring','Recurring & bills'],['goals','Goals'],['debt','Debt payoff'],['invest','Investments'],['plan','Retirement & FIRE'],['assistant','Ask AI'],['setup','Setup & data']];
+const NAV=[['dashboard','Overview'],['accounts','Accounts'],['transactions','Transactions'],['budget','Budget'],['family','Family'],['familyview','Family overview'],['famsettings','Family settings'],['cashflow','Cash flow & reports'],['recurring','Recurring & bills'],['goals','Goals'],['debt','Debt payoff'],['invest','Investments'],['plan','Retirement & FIRE'],['assistant','Ask AI'],['setup','Setup & data']];
 const QS=['Where did my money go last month?','Which subscriptions could I cut?','Can I afford a $2,000 trip in March?','How do I reach my emergency fund goal faster?'];
 
 /* ---------- blank start ---------- */
@@ -713,7 +714,7 @@ function defaultFam(){return{name:'Our family',split:'equal',shares:{},cats:FCAT
 let FAM={main:null,members:{},ready:false,err:null},PROF={},famQ=Promise.resolve(),memQ=Promise.resolve(),famPend=false;
 function fm(){const m=FAM.main||defaultFam();m.cats=Array.isArray(m.cats)?m.cats:[];m.bills=Array.isArray(m.bills)?m.bills:[];m.goals=Array.isArray(m.goals)?m.goals:[];m.shares=m.shares||{};m.split=SPLITS[m.split]?m.split:'equal';m.name=String(m.name||'Our family');return m}
 const famOK=()=>mode==='db'&&!!UID&&!!FAM.fid&&FAM.ready;
-const allIds=()=>[...new Set([...Object.keys(FAM.members),UID].filter(Boolean))].sort();
+const allIds=()=>[...new Set([...Object.keys(FAM.members).filter(i=>!(FAM.members[i]||{}).gone),UID].filter(Boolean))].sort(); /* people who left keep their entries but no longer share costs */
 const mids=()=>allIds().sort((a,b)=>a===UID?-1:b===UID?1:0);
 const mcol=id=>PAL[(allIds().indexOf(id)*5+1)%PAL.length];
 function nm(id){const m=FAM.members[id]||{};return String(m.nick||'').trim()||(id===UID?((USER&&USER.email)||'You').split('@')[0]:'Family member')}
@@ -738,13 +739,13 @@ async function famReload(){if(!FAM.fid)return;const fid=FAM.fid;
  const[f,m,e]=await Promise.all([SB.from('families').select('*').eq('id',fid).maybeSingle(),SB.from('family_members').select('*').eq('family_id',fid),SB.from('family_entries').select('*').eq('family_id',fid).order('d',{ascending:false}).limit(5000)]);
  if(f.error||m.error||e.error){FAM.err='load';FAM.ready=true;famChanged();return}
  if(!f.data){FAM.fid=null;FAM.ready=true;famChanged();return}
- FAM.code=f.data.invite_code;FAM.main=Object.assign(defaultFam(),f.data.settings||{},{name:f.data.name});
- const mem={};(m.data||[]).forEach(r=>{mem[r.user_id]={nick:r.nick||'',income:r.income,entries:[]}});(e.data||[]).forEach(r=>{(mem[r.user_id]||(mem[r.user_id]={nick:'',income:null,entries:[]})).entries.push(toEntry(r))});
+ FAM.code=f.data.invite_code;FAM.owner=f.data.created_by||null;FAM.main=Object.assign(defaultFam(),f.data.settings||{},{name:f.data.name});
+ const mem={};(m.data||[]).forEach(r=>{mem[r.user_id]={nick:r.nick||'',income:r.income,entries:[]}});(e.data||[]).forEach(r=>{(mem[r.user_id]||(mem[r.user_id]={nick:'',income:null,entries:[],gone:true})).entries.push(toEntry(r))});
  FAM.members=mem;FAM.ready=true;FAM.err=null;famChanged()}
 let famCh=null;function famSubscribe(){if(famCh)SB.removeChannel(famCh);const fid=FAM.fid,again=()=>{clearTimeout(famSubscribe.t);famSubscribe.t=setTimeout(famReload,250)};
  famCh=SB.channel('fam-'+fid).on('postgres_changes',{event:'*',schema:'public',table:'family_entries',filter:'family_id=eq.'+fid},again).on('postgres_changes',{event:'*',schema:'public',table:'family_members',filter:'family_id=eq.'+fid},again).on('postgres_changes',{event:'*',schema:'public',table:'families',filter:'id=eq.'+fid},again).subscribe()}
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&FAM.fid)famReload()});
-function famChanged(){MEMO={};const r=route();if(!['family','familyview','dashboard','assistant'].includes(r))return;const ae=document.activeElement;if(ae&&$('#view').contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){famPend=true;return}render()}
+function famChanged(){MEMO={};const r=route();if(!['family','familyview','famsettings','dashboard','assistant'].includes(r))return;const ae=document.activeElement;if(ae&&$('#view').contains(ae)&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName)){famPend=true;return}render()}
 document.addEventListener('focusout',()=>setTimeout(()=>{if(!famPend)return;const ae=document.activeElement;if(ae&&/^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName))return;famPend=false;render()},150));
 function famErr(e){toast(navigator.onLine===false?'You’re offline, so that family change didn’t save. Try again when you’re back online.':'Couldn’t save to the family just now. Try again in a moment.');famReload()}
 function writeFam(fn){if(!famOK())return;const m=JSON.parse(JSON.stringify(fm()));fn(m);FAM.main=m;MEMO={};const settings=Object.assign({},m);delete settings.name;famQ=famQ.then(async()=>{const{error}=await SB.from('families').update({name:String(m.name||'Our family').slice(0,60),settings}).eq('id',FAM.fid);if(error)throw error}).catch(famErr);render()}
@@ -758,15 +759,15 @@ function writeMem(fn){if(!famOK())return;const before=JSON.parse(JSON.stringify(
 function famGate(){if(mode!=='db'||!FAM.ready)return`<div class="vh"><div><h1>Family</h1><p class="mute">Loading your family…</p></div></div>`;if(FAM.err)return`<div class="vh"><div><h1>Family</h1><p class="mute">Couldn’t reach the family data. Check your connection and try again.</p><p><button class="btn" data-a="famretry">Try again</button></p></div></div>`;
  return`<div class="vh"><div><h1>Set up your family</h1><p class="mute">Your personal finances stay private. Only what you log in the Family tab is shared with family members.</p></div></div>
 <div class="grid g2"><section class="card"><h2>Start a family</h2><p class="mute sm">You'll get an invite code to give your family.</p><form data-form="famnew" class="fr"><label>Family name<input name="name" value="${esc(T('Our family'))}" maxlength="60" required></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Create family</button></form></section>
-<section class="card"><h2>Join with a code</h2><p class="mute sm">Ask whoever started the family for their 8-character invite code.</p><form data-form="famjoin" class="fr"><label>Invite code<input name="code" maxlength="12" required autocapitalize="characters" style="text-transform:uppercase"></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Join family</button></form></section></div>`}
+<section class="card"><h2>Join with a code</h2><p class="mute sm">Ask whoever started the family for their 8-character invite code.</p><form data-form="famjoin" class="fr"><label>Invite code<input name="code" value="${esc(typeof JOINQ==='string'?JOINQ:'')}" maxlength="12" required autocapitalize="characters" style="text-transform:uppercase"></label><label>Your name in the family<input name="nick" maxlength="40" required></label><button class="btn p">Join family</button></form></section></div>`}
 const inviteNote=()=>`<section class="card"><h2>Bring your family in</h2><p>Send your family the app link and your invite code: <b style="font:600 22px 'Space Grotesk',Inter,sans-serif;letter-spacing:.08em">${esc(FAM.code||'')}</b> <button class="btn sm" data-a="copycode">Copy code</button></p><p class="mute sm">They create their own account, open Family, and choose Join with a code. Their own accounts and budgets stay private. Only what they log in the Family tab is shared.</p></section>`;
 function forOpts(sel){const f=fm();const g={};f.cats.forEach(c=>{(g[c.grp||'Other']=g[c.grp||'Other']||[]).push(c)});return Object.entries(g).map(([k,cs])=>`<optgroup label="${esc(k)}">${cs.map(c=>`<option value="cat:${esc(c.id)}"${sel==='cat:'+c.id?' selected':''}>${esc(c.name)}</option>`).join('')}</optgroup>`).join('')+(f.goals.length?`<optgroup label="Family goals">${f.goals.map(x=>`<option value="goal:${esc(x.id)}">${esc(x.name)}</option>`).join('')}</optgroup>`:'')+(mids().length>1?`<optgroup label="Pay back a family member">${mids().filter(i=>i!==UID).map(i=>`<option value="to:${esc(i)}">${esc(nm(i))}</option>`).join('')}</optgroup>`:'')}
 V.family=()=>{if(!famOK())return famGate();const f=fm(),r=fstats(SEL),all=fstats('all'),me=r.mem[UID]||{paid:0,goal:0,fair:0,bal:0},meA=all.mem[UID]||{bal:0},sh=shares(),ML=mLab(SEL,{month:'long'}),bud=sum(f.cats.map(c=>+c.budget||0)),mine=myEntries().slice().sort((a,b)=>String(b.d).localeCompare(String(a.d))),ids=mids(),payAcc=S.accounts.filter(a=>!HOLD.has(a.type));
  const brows=f.cats.filter(c=>+c.budget||r.by[c.id]).map(c=>{const t=r.by[c.id]||0,b=+c.budget||0,my=(r.cm[c.id]||{})[UID]||0,den=Math.max(b,t,1);return`<div class="mb"><div class="mbt"><span><span class="dot" style="background:${col(c.color)}"></span>${esc(c.name)}</span><span class="num${b&&t>b?' neg':''}">${f0(t)}${b?` <span class="mute">of ${f0(b)}</span>`:''}</span></div><div class="bar"><span class="stk"><i style="width:${my/den*100}%;background:var(--ink)"></i><i style="width:${(t-my)/den*100}%;background:${col(c.color)}"></i></span></div>${my?`<div class="sub">You paid ${f0(my)}</div>`:''}</div>`}).join('');
- return`<div class="vh"><div><h1>${esc(f.name)}: you've put in ${f0(me.paid+me.goal)} this ${ML}</h1><p class="mute">Log what you pay for the household. Everyone shares one family budget, bill list and set of goals. Family overview adds it all up.</p></div></div>
+ return`<div class="vh"><div><h1>${esc(f.name)}: you've put in ${f0(me.paid+me.goal)} this ${ML}</h1><p class="mute">Log what you pay for the household. Everyone shares one family budget, bill list and set of goals. Family overview adds it all up.</p></div><a class="btn" href="#famsettings">${L('Family settings','Paramètres familiaux')}</a></div>
 ${ids.length<2?inviteNote():''}
 <section class="card"><div class="k k4">
- <div><small>Family spent in ${ML}</small><b>${f0(r.total)}</b><span>${bud?`of a ${f0(bud)} family budget`:'Set budgets in Family settings below'}</span></div>
+ <div><small>Family spent in ${ML}</small><b>${f0(r.total)}</b><span>${bud?`of a ${f0(bud)} family budget`:'Set budgets in Family settings'}</span></div>
  <div><small>You paid</small><b>${f0(me.paid)}</b><span>${me.goal?`plus ${f0(me.goal)} to goals`:'for shared costs'}</span></div>
  <div><small>Your fair share</small><b>${f0(me.fair)}</b><span>${pct(sh[UID]||0)} of costs, ${SPLITS[f.split].toLowerCase()}</span></div>
  <div><small>Your balance, all time</small><b class="${meA.bal>=-.5?'pos':'neg'}">${Math.abs(meA.bal)<.5?'Even':(meA.bal>0?'+':'&minus;')+f0(Math.abs(meA.bal))}</b><span>${Math.abs(meA.bal)<.5?'You’re square with the family.':meA.bal>0?'You’ve covered more than your share.':'You’re behind your share.'}</span></div></div></section>
@@ -776,25 +777,14 @@ ${ids.length<2?inviteNote():''}
   <label>What was it for?<select name="for" required>${forOpts('cat:groc')}</select></label><label>Note<input name="note" maxlength="140"></label>
   ${payAcc.length?`<label class="cbx"><input type="checkbox" name="addp" checked>Also add it to my own transactions</label><label>Paid from<select name="acct">${acctOpts((payAcc.find(a=>a.type==='checking')||payAcc[0]).id,a=>!HOLD.has(a.type))}</select></label>`:'<p class="mute sm">Add an account in Accounts to have family payments show up in your own spending too.</p>'}
   <button class="btn p">Log payment</button></form></section>
- <section class="card"><h2>Shared bills</h2>${f.bills.length?`<div class="list">${f.bills.slice().sort((a,b)=>(+a.day||0)-(+b.day||0)).map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}<div class="sub"><span class="dot" style="background:${col(fcat(b.cat).color)}"></span>${esc(fcat(b.cat).name)}${b.payer?`<span>usually ${esc(nmY(b.payer))}</span>`:''}</div></span><span class="row"><b class="num">${f0(b.amt)}</b><button class="btn sm" data-a="fpaybill" data-id="${esc(b.id)}">I paid it</button></span></div>`).join('')}</div>`:'<p class="mute">Add rent, Wi-Fi, utilities and other shared bills in Family settings below. Then anyone can log a payment in one click.</p>'}</section>
+ <section class="card"><h2>Shared bills</h2>${f.bills.length?`<div class="list">${f.bills.slice().sort((a,b)=>(+a.day||0)-(+b.day||0)).map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}<div class="sub"><span class="dot" style="background:${col(fcat(b.cat).color)}"></span>${esc(fcat(b.cat).name)}${b.payer?`<span>usually ${esc(nmY(b.payer))}</span>`:''}</div></span><span class="row"><b class="num">${f0(b.amt)}</b><button class="btn sm" data-a="fpaybill" data-id="${esc(b.id)}">I paid it</button></span></div>`).join('')}</div>`:'<p class="mute">Add rent, Wi-Fi, utilities and other shared bills in Family settings. Then anyone can log a payment in one click.</p>'}</section>
 </div>
-<section class="card"><h2>Family budget for ${ML}</h2><p class="mute sm">Each bar is what the whole family spent. The dark part is what you paid.</p>${brows||'<p class="mute">Nothing logged yet this month. Set monthly budgets for family categories in Family settings below.</p>'}</section>
+<section class="card"><h2>Family budget for ${ML}</h2><p class="mute sm">Each bar is what the whole family spent. The dark part is what you paid.</p>${brows||'<p class="mute">Nothing logged yet this month. Set monthly budgets for family categories in Family settings.</p>'}</section>
 <div class="grid g2">
  <section class="card"><h2>Family goals</h2>${f.goals.map(g=>{const t=all.goals[g.id]||0,my=(all.gm[g.id]||{})[UID]||0,den=Math.max(+g.target||0,t,1);return`<div class="mb"><div class="mbt"><span>${esc(g.name)}</span><span class="num">${f0(t)} <span class="mute">of ${f0(g.target)}</span></span></div><div class="bar"><span class="stk"><i style="width:${my/den*100}%;background:var(--ink)"></i><i style="width:${(t-my)/den*100}%;background:var(--g)"></i></span></div><div class="sub">You've added ${f0(my)}${g.date?`, target ${esc(mLab(ymOf(g.date),{month:'long',year:'numeric'}))}`:''}</div></div>`}).join('')||'<p class="mute">Add a shared goal, like a family vacation or an emergency fund, in Family settings.</p>'}</section>
  <section class="card"><h2>Your family entries</h2><div class="list">${mine.slice(0,20).map(e=>`<div class="li"><span class="d">${esc(dLab(String(e.d)))}</span><span>${esc(famLabel(e))}${e.note?`<div class="sub">${esc(e.note)}</div>`:''}</span><span class="row"><b class="num">${f0(e.amt)}</b><button class="btn sm" data-a="fdel" data-id="${esc(e.id)}" aria-label="Delete entry">Delete</button></span></div>`).join('')||'<p class="mute">Nothing logged yet.</p>'}</div></section>
 </div>
-<details class="card"><summary>Family settings</summary>
- <div class="fr"><label>Family name<input value="${esc(f.name)}" data-fs="name" maxlength="60"></label><label>Your name in the family<input value="${esc((FAM.members[UID]||{}).nick||'')}" data-me="nick" maxlength="40" placeholder="${esc(nm(UID))}"></label>
- <label>How costs are shared<select data-fs="split">${Object.entries(SPLITS).map(([k,l])=>`<option value="${k}"${f.split===k?' selected':''}>${l}</option>`).join('')}</select></label>
- ${f.split==='income'?`<label>Your monthly take-home income<input type="number" min="0" step="any" value="${(FAM.members[UID]||{}).income??''}" data-me="income"></label>`:''}</div>
- ${f.split==='income'?`<p class="mute sm">Each person pays the same percentage of their income. Your family can see the income you enter here. ${ids.filter(i=>+((FAM.members[i]||{}).income)>0).length} of ${ids.length} have entered theirs.</p>`:''}
- ${f.split==='custom'?`<div class="fr">${ids.map(i=>`<label>${esc(nmY(i))} %<input type="number" min="0" max="100" step="1" value="${+f.shares[i]||0}" data-fshare="${esc(i)}"></label>`).join('')}</div>`:''}
- <h3>Categories and monthly budgets</h3><div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="hide-s">Group</th><th class="num">Monthly budget</th><th>Colour</th><th></th></tr></thead><tbody>${f.cats.map(c=>`<tr><td><input value="${esc(c.name)}" data-fc="${esc(c.id)}" data-k="name" aria-label="Category name" style="width:14em"></td><td class="hide-s mute">${esc(c.grp||'')}</td><td class="num"><input class="ti" type="number" min="0" step="any" value="${+c.budget||0}" data-fc="${esc(c.id)}" data-k="budget" aria-label="${esc(c.name)} budget"></td><td><input type="color" value="${col(c.color)}" data-fc="${esc(c.id)}" data-k="color" aria-label="Colour"></td><td class="num"><button class="btn sm danger" data-a="fcdel" data-id="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div><p><button class="btn sm" data-a="fcadd">Add family category</button></p>
- <h3>Shared bills</h3>${f.bills.map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}, ${f0(b.amt)}${b.payer?`, usually ${esc(nmY(b.payer))}`:''}</span><button class="btn sm" data-a="fbdel" data-id="${esc(b.id)}">Remove</button></div>`).join('')}
- <form data-form="fbill" class="fr"><label>Bill<input name="name" required maxlength="60"></label><label>Amount<input name="amt" type="number" min="0" step="any" required></label><label>Day of month<input name="day" type="number" min="1" max="31" value="1"></label><label>Category<select name="cat">${f.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label>Usually paid by<select name="payer"><option value="">Whoever pays</option>${ids.map(i=>`<option value="${esc(i)}">${esc(nmY(i))}</option>`).join('')}</select></label><button class="btn">Add bill</button></form>
- <h3>Family goals</h3>${f.goals.map(g=>`<div class="li"><span class="d">${f0(g.target)}</span><span>${esc(g.name)}</span><button class="btn sm" data-a="fgdel" data-id="${esc(g.id)}">Remove</button></div>`).join('')}
- <form data-form="fgoal" class="fr"><label>Goal<input name="name" required maxlength="60"></label><label>Target<input name="target" type="number" min="1" step="any" required></label><label>Target month<input name="date" type="month"></label><button class="btn">Add goal</button></form>
-</details>`};
+<section class="card famset-link"><h2>Family settings</h2><p class="mute sm">${L('People and invites, how costs are shared, categories, bills and goals.','Membres et invitations, partage des coûts, catégories, factures et objectifs.')}</p><p><a class="btn p" href="#famsettings">${L('Open Family settings','Ouvrir les paramètres familiaux')}</a></p></section>`};
 V.familyview=()=>{if(!famOK())return famGate();const f=fm(),r=fstats(SEL),all=fstats('all'),sh=shares(),ids=mids(),ML=mLab(SEL,{month:'long'}),bud=sum(f.cats.map(c=>+c.budget||0)),me=r.mem[UID]||{paid:0,goal:0,fair:0},pers=mStats(SEL),famPers=pers.by.family||0,st=settleUp();
  const tot=id=>(r.mem[id]||{paid:0,goal:0}).paid+(r.mem[id]||{goal:0}).goal,mx=Math.max(1,...ids.map(i=>Math.max(tot(i),(r.mem[i]||{}).fair||0)));
  const to30=addD(TODAY,30),myBills=f.bills.filter(b=>b.payer===UID),billSum=sum(myBills.map(b=>+b.amt||0)),cash=sum(S.accounts.filter(a=>a.type==='checking').map(aBase));
@@ -1136,14 +1126,14 @@ function paintBrand(){const s=$('.brand svg');if(s)s.innerHTML=BRAND[curTheme()]
 function themeSel(){const s=$('#themesel');if(!s)return;if(!s.options.length)s.innerHTML=Object.entries(THEMES).map(([k,v])=>`<option value="${k}">${esc(L(v[0],v[1]))}</option>`).join('');s.value=curTheme();s.setAttribute('aria-label',L('Theme','Thème'));s.title=L('Theme','Thème')}
 let lastDecor='';
 function setTheme(m){if(!THEMES[m])m='day';document.documentElement.setAttribute('data-mode',m);try{localStorage.setItem('mhap-mode',m)}catch(e){}loadFonts(m);paintBrand();themeSel();lastDecor='';render();
- if(m==='aniki')announce(L('THE BATTLE BEGINS','LA BATAILLE COMMENCE'),L('Hotkeys: Q W E R D F · Z X C V B N · T Y','Raccourcis : Q W E R D F · Z X C V B N · T Y'));
+ if(m==='aniki')announce(L('THE BATTLE BEGINS','LA BATAILLE COMMENCE'),L('Hotkeys: Q W E R D F G · Z X C V B N · T Y','Raccourcis : Q W E R D F G · Z X C V B N · T Y'));
  else if(m==='rapho'){/* the Set Sail opening (extra10) plays on a form change */}
  else if(m==='prio')playTrans(true);
  else if(m==='donna')toast(L('Mbote! Text and buttons are now larger.','Mbote! Le texte et les boutons sont maintenant plus grands.'))}
 function themeTiles(){return`<div class="themes" role="group" aria-label="${L('Theme','Thème')}">${Object.keys(THEMES).map(k=>`<button class="ttile" data-a="setmode" data-v="${k}" aria-pressed="${curTheme()===k}" data-notr><span class="sw" aria-hidden="true">${THEME_SW[k].map(c=>`<i style="background:${c}"></i>`).join('')}</span><b>${esc(L(...THEMES[k]))}</b><span>${esc(L(...THEME_DESC[k]))}</span></button>`).join('')}</div>`}
-const NICON={dashboard:'🏠',accounts:'🏦',transactions:'🧾',budget:'📊',family:'👪',familyview:'👀',cashflow:'💧',recurring:'📅',goals:'🎯',debt:'⛓️',invest:'📈',plan:'🌅',assistant:'💬',setup:'⚙️'};
-const HK={dashboard:'Q',accounts:'W',transactions:'E',budget:'R',family:'D',familyview:'F',cashflow:'Z',recurring:'X',goals:'C',debt:'V',invest:'B',plan:'N',assistant:'T',setup:'Y'};
-const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV'];
+const NICON={dashboard:'🏠',accounts:'🏦',transactions:'🧾',budget:'📊',family:'👪',familyview:'👀',famsettings:'🛠️',cashflow:'💧',recurring:'📅',goals:'🎯',debt:'⛓️',invest:'📈',plan:'🌅',assistant:'💬',setup:'⚙️'};
+const HK={dashboard:'Q',accounts:'W',transactions:'E',budget:'R',family:'D',familyview:'F',famsettings:'G',cashflow:'Z',recurring:'X',goals:'C',debt:'V',invest:'B',plan:'N',assistant:'T',setup:'Y'};
+const ROMAN=['I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'];
 function navHTML(r,rv){return`<button class="navtog" data-a="navtog" aria-expanded="false">☰ ${L('All pages','Toutes les pages')}</button>`+NAV.map(([k,l],i)=>`<a href="#${k}"${k===r?' aria-current="page"':''}${HK[k]?` aria-keyshortcuts="${HK[k]}"`:''}><span class="ic" aria-hidden="true">${NICON[k]||''}</span><span class="rn" aria-hidden="true">${ROMAN[i]}.</span><span class="nl">${l}</span>${k==='transactions'&&rv?`<span class="n">${rv}</span>`:''}<kbd class="hk" aria-hidden="true">${HK[k]}</kbd></a>`).join('')}
 A.navtog=el=>{const n=$('#nav');n.classList.toggle('open');el.setAttribute('aria-expanded',n.classList.contains('open'))};
 document.addEventListener('keydown',e=>{if(!GT()||e.ctrlKey||e.metaKey||e.altKey||mode!=='db'||e.repeat)return;const t=e.target;if(t&&(/^(INPUT|SELECT|TEXTAREA)$/.test(t.tagName)||t.isContentEditable))return;if(!$('#modal').hidden)return;const k=(e.key||'').toUpperCase();const r=Object.keys(HK).find(x=>HK[x]===k);if(r&&V[r]){e.preventDefault();location.hash=r}});
@@ -1421,7 +1411,7 @@ function decor(r){paintBrand();themeSel();const v=$('#view');if(!v||mode!=='db')
  if(r==='cashflow')addRow(`<button class="btn" data-a="recap" data-ym="${SEL}">📰 ${L('Monthly recap','Bilan mensuel')}</button><button class="btn" data-a="printpage">🖨 ${L('Print or PDF','Imprimer ou PDF')}</button><button class="btn" data-a="csvbud">⬇ CSV</button>`);
  if(r==='budget')addRow(`<button class="btn" data-a="csvbud">⬇ ${L('Download CSV','Télécharger CSV')}</button>`);
  if(r==='goals')v.insertAdjacentHTML('beforeend',chalCard());
- if(r==='family'&&famOK()){const s=v.querySelector('details.card');const k=kidsCard();if(s)s.insertAdjacentHTML('beforebegin',k);else v.insertAdjacentHTML('beforeend',k)}
+ if(r==='family'&&famOK()){const s=v.querySelector('.famset-link');const k=kidsCard();if(s)s.insertAdjacentHTML('beforebegin',k);else v.insertAdjacentHTML('beforeend',k)}
  if(r==='setup'){const ap=$('#appear');const h=remindCard()+exportCard();if(ap)ap.insertAdjacentHTML('afterend',h);else v.insertAdjacentHTML('beforeend',h)}}
 
 /* ---------- after sign-in ---------- */
@@ -1875,7 +1865,7 @@ A.gopage=el=>{closeM();location.hash=el.dataset.k};
 A.more=()=>{const r=(location.hash||'#dashboard').slice(1)||'dashboard';
  modal(`<div class="sheet" data-notr><div class="grab" aria-hidden="true"></div><div class="mgrid">${NAV.map(([k,l])=>`<button type="button" data-a="gopage" data-k="${k}"${r===k?' aria-current="page"':''}><span aria-hidden="true">${NICON[k]||''}</span><b>${esc(T(l))}</b></button>`).join('')}</div>
  <h3>${L('Theme','Thème')}</h3>${themeTiles()}
- <div class="mact"><button type="button" class="btn" data-a="undo">↶ ${L('Undo','Annuler')}</button><button type="button" class="btn" data-a="lang">${LANG==='fr'?'English':'Français'}</button><button type="button" class="btn" data-a="laydesk">🖥 ${L('Desktop version','Version ordinateur')}</button></div>
+ <div class="mact"><button type="button" class="btn" data-a="undo">↶ ${L('Undo','Annuler')}</button><button type="button" class="btn" data-a="lang">${LANG==='fr'?'English':'Français'}</button><button type="button" class="btn" data-a="laydesk">🖥 ${L('Desktop version','Version ordinateur')}</button><button type="button" class="btn upd" data-a="appupdate">⟳ <span class="ul">${L('Update','Mettre à jour')}</span></button></div>
  <button type="button" class="btn" data-a="close">${L('Close','Fermer')}</button></div>`)};
 
 /* ---------- Rapho: Blade form (dark green + black) first, then Sun form (dark purple + white). Original characters. ---------- */
@@ -2117,6 +2107,94 @@ A.ropentest=()=>rpOpen();
 const _roSet=setTheme;setTheme=function(m){rpNicon(m);_roSet(m)};
 rpNicon();
 const _roD2=decor2;decor2=function(r){_roD2(r);rpFlag(r);rpSetup2(r);rpFormWatch()};
+
+/* the shared settings that used to sit at the bottom of the Family page */
+const FAMSET_BODY=(f,ids)=>`<section class="card"><h2>Family settings</h2> <div class="fr"><label>Family name<input value="${esc(f.name)}" data-fs="name" maxlength="60"></label><label>Your name in the family<input value="${esc((FAM.members[UID]||{}).nick||'')}" data-me="nick" maxlength="40" placeholder="${esc(nm(UID))}"></label>
+ <label>How costs are shared<select data-fs="split">${Object.entries(SPLITS).map(([k,l])=>`<option value="${k}"${f.split===k?' selected':''}>${l}</option>`).join('')}</select></label>
+ ${f.split==='income'?`<label>Your monthly take-home income<input type="number" min="0" step="any" value="${(FAM.members[UID]||{}).income??''}" data-me="income"></label>`:''}</div>
+ ${f.split==='income'?`<p class="mute sm">Each person pays the same percentage of their income. Your family can see the income you enter here. ${ids.filter(i=>+((FAM.members[i]||{}).income)>0).length} of ${ids.length} have entered theirs.</p>`:''}
+ ${f.split==='custom'?`<div class="fr">${ids.map(i=>`<label>${esc(nmY(i))} %<input type="number" min="0" max="100" step="1" value="${+f.shares[i]||0}" data-fshare="${esc(i)}"></label>`).join('')}</div>`:''}
+ </section>
+<section class="card"><h2>Categories and monthly budgets</h2><div class="scroll"><table class="tbl"><thead><tr><th>Category</th><th class="hide-s">Group</th><th class="num">Monthly budget</th><th>Colour</th><th></th></tr></thead><tbody>${f.cats.map(c=>`<tr><td><input value="${esc(c.name)}" data-fc="${esc(c.id)}" data-k="name" aria-label="Category name" style="width:14em"></td><td class="hide-s mute">${esc(c.grp||'')}</td><td class="num"><input class="ti" type="number" min="0" step="any" value="${+c.budget||0}" data-fc="${esc(c.id)}" data-k="budget" aria-label="${esc(c.name)} budget"></td><td><input type="color" value="${col(c.color)}" data-fc="${esc(c.id)}" data-k="color" aria-label="Colour"></td><td class="num"><button class="btn sm danger" data-a="fcdel" data-id="${esc(c.id)}">Delete</button></td></tr>`).join('')}</tbody></table></div><p><button class="btn sm" data-a="fcadd">Add family category</button></p>
+ </section>
+<div class="grid g2"><section class="card"><h2>Shared bills</h2>${f.bills.map(b=>`<div class="li"><span class="d">Day ${+b.day||1}</span><span>${esc(b.name)}, ${f0(b.amt)}${b.payer?`, usually ${esc(nmY(b.payer))}`:''}</span><button class="btn sm" data-a="fbdel" data-id="${esc(b.id)}">Remove</button></div>`).join('')}
+ <form data-form="fbill" class="fr"><label>Bill<input name="name" required maxlength="60"></label><label>Amount<input name="amt" type="number" min="0" step="any" required></label><label>Day of month<input name="day" type="number" min="1" max="31" value="1"></label><label>Category<select name="cat">${f.cats.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}</select></label><label>Usually paid by<select name="payer"><option value="">Whoever pays</option>${ids.map(i=>`<option value="${esc(i)}">${esc(nmY(i))}</option>`).join('')}</select></label><button class="btn">Add bill</button></form>
+ </section>
+<section class="card"><h2>Family goals</h2>${f.goals.map(g=>`<div class="li"><span class="d">${f0(g.target)}</span><span>${esc(g.name)}</span><button class="btn sm" data-a="fgdel" data-id="${esc(g.id)}">Remove</button></div>`).join('')}
+ <form data-form="fgoal" class="fr"><label>Goal<input name="name" required maxlength="60"></label><label>Target<input name="target" type="number" min="1" step="any" required></label><label>Target month<input name="date" type="month"></label><button class="btn">Add goal</button></form></section></div>`;
+/* ---------- Family settings: its own page, with the people in the family and every way to add more ----------
+   A family has no size limit: anyone with the invite code joins. This page keeps the code in view (it used to vanish
+   once a second person joined), adds an invite link, a share button and a one-step email to several people, lets
+   the person who started the family remove members, and holds the shared settings that used to sit at the bottom
+   of the Family page. Each person still makes their own account, so their own money stays private. */
+const JOINQ=(()=>{try{return(new URLSearchParams(location.search).get('join')||'').trim().toUpperCase().slice(0,12)}catch(e){return''}})();
+const famLink=()=>{const u=new URL(location.href);u.hash='';u.search='';u.searchParams.set('join',FAM.code||'');return u.toString()};
+const famMsg=()=>L(`Join our family on MHAP Financials: ${famLink()}\nSign up, open Family and choose Join with a code. Our code is ${FAM.code}.\nYour own accounts and budgets stay private. Only what you log in Family is shared.`,
+ `Rejoignez notre famille sur MHAP Financials : ${famLink()}\nInscrivez-vous, ouvrez Famille et choisissez Rejoindre avec un code. Notre code est ${FAM.code}.\nVos comptes et budgets restent privés. Seul ce que vous inscrivez dans Famille est partagé.`);
+const famOwner=()=>!!FAM.owner&&FAM.owner===UID;
+const famEmails=s=>[...new Set(String(s||'').split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(x)))];
+
+V.famsettings=()=>{if(!famOK())return famGate();const f=fm(),ids=mids(),sh=shares();
+ const who=i=>`<div class="li"><span>${av(i)}</span><span><b>${esc(nmY(i))}</b><div class="sub">${esc(L(`${pct(sh[i]||0)} of shared costs`,`${pct(sh[i]||0)} des coûts partagés`))}${FAM.owner===i?' · '+esc(L('started the family','a créé la famille')):''}</div></span>
+  <span class="row">${i===UID?`<button class="btn sm danger" data-a="famleave">${esc(L('Leave family','Quitter la famille'))}</button>`:famOwner()?`<button class="btn sm danger" data-a="famremove" data-id="${esc(i)}">${esc(L('Remove','Retirer'))}</button>`:''}</span></div>`;
+ return`<div class="vh"><div><h1>${esc(L('Family settings','Paramètres familiaux'))}</h1><p class="mute">${esc(L('Who is in the family, how to add more people, and how shared costs, bills and goals work.','Qui fait partie de la famille, comment ajouter des personnes et comment fonctionnent les coûts, factures et objectifs partagés.'))}</p></div><a class="btn" href="#family">${esc(L('Back to Family','Retour à Famille'))}</a></div>
+<div class="grid g2">
+ <section class="card" id="fampeople"><h2>${esc(L(`People in ${f.name}`,`Membres de ${f.name}`))} (${ids.length})</h2><div class="list">${ids.map(who).join('')}</div>
+  <p class="mute sm">${esc(L('There is no limit on how many people can join.','Il n’y a pas de limite au nombre de personnes qui peuvent se joindre.'))}${famOwner()?'':' '+esc(L('Only the person who started the family can remove someone.','Seule la personne qui a créé la famille peut retirer quelqu’un.'))}</p></section>
+ <section class="card" id="famadd"><h2>${esc(L('Add people','Ajouter des personnes'))}</h2>
+  <p>${esc(L('Invite code','Code d’invitation'))} <b class="famcode">${esc(FAM.code||'')}</b> <button class="btn sm" data-a="copycode">${esc(L('Copy code','Copier le code'))}</button></p>
+  <div class="row"><button class="btn sm" data-a="famcopymsg">${esc(L('Copy invite message','Copier le message d’invitation'))}</button><button class="btn sm" data-a="famcopylink">${esc(L('Copy invite link','Copier le lien d’invitation'))}</button>${navigator.share?`<button class="btn sm" data-a="famshare">${esc(L('Share invite','Partager l’invitation'))}</button>`:''}</div>
+  <form data-form="faminv" style="display:grid;gap:10px;margin-top:14px"><label>${esc(L('Invite several people by email','Inviter plusieurs personnes par courriel'))}<textarea name="emails" rows="3" required placeholder="ana@example.com, sam@example.com"></textarea></label>
+   <button class="btn p">${esc(L('Write the invite email','Rédiger le courriel d’invitation'))}</button><p class="mute sm" id="faminvout"></p></form>
+  <p class="mute sm">${esc(L('Each person makes their own account and joins with the code or link, so their own money stays private. Children without an account go under Kids on the Family page.','Chaque personne crée son propre compte et se joint avec le code ou le lien, donc son argent reste privé. Les enfants sans compte vont sous Enfants dans la page Famille.'))}</p></section>
+</div>
+${FAMSET_BODY(f,ids)}`};
+
+A.famcopymsg=async()=>{try{await navigator.clipboard.writeText(famMsg());toast(L('Invite message copied. Paste it in a text or email.','Message d’invitation copié. Collez-le dans un texto ou un courriel.'))}catch(e){toast(famMsg())}};
+A.famcopylink=async()=>{try{await navigator.clipboard.writeText(famLink());toast(L('Invite link copied.','Lien d’invitation copié.'))}catch(e){toast(famLink())}};
+A.famshare=async()=>{try{await navigator.share({title:L('Join our family','Rejoignez notre famille'),text:famMsg()})}catch(e){}};
+FM.faminv=fd=>{const em=famEmails(fd.get('emails')),out=$('#faminvout');
+ if(!em.length){toast(L('Add at least one email address.','Ajoutez au moins une adresse courriel.'));return}
+ const url='mailto:?bcc='+encodeURIComponent(em.join(','))+'&subject='+encodeURIComponent(L('Join our family on MHAP Financials','Rejoignez notre famille sur MHAP Financials'))+'&body='+encodeURIComponent(famMsg());
+ if(out)out.innerHTML=`${esc(L(`Ready for ${em.length} ${em.length===1?'person':'people'}.`,`Prêt pour ${em.length} personne${em.length===1?'':'s'}.`))} <a id="faminvgo" href="${esc(url)}">${esc(L('Open the email','Ouvrir le courriel'))}</a>`;
+ const a=$('#faminvgo');if(a&&!window.__noMailto)a.click()};
+A.famleave=()=>confirmM(L('Leave this family? Your entries stay with the family, and you can rejoin with the code.','Quitter cette famille? Vos entrées restent avec la famille et vous pourrez revenir avec le code.'),L('Leave','Quitter'),async()=>{
+ const{error}=await SB.from('family_members').delete().eq('family_id',FAM.fid).eq('user_id',UID);
+ if(error){famErr(error);return}FAM.fid=null;FAM.main=null;FAM.members={};FAM.ready=false;location.hash='family';famLoad();toast(L('You left the family.','Vous avez quitté la famille.'))});
+A.famremove=el=>{const id=el.dataset.id,n=nm(id);confirmM(L(`Remove ${n} from the family? Their past entries stay. They can rejoin with the code.`,`Retirer ${n} de la famille? Ses entrées passées restent. Cette personne peut revenir avec le code.`),L('Remove','Retirer'),async()=>{
+ const{error}=await SB.rpc('remove_member',{fid:FAM.fid,uid:id});
+ if(error){toast(/function|schema cache|does not exist/i.test(error.message||'')?L('Removing members needs the latest database update: run supabase/setup.sql in the Supabase SQL editor once.','Retirer des membres demande la dernière mise à jour de la base : exécutez supabase/setup.sql une fois dans l’éditeur SQL de Supabase.'):(error.message||L('Couldn’t remove them just now.','Impossible de retirer cette personne pour l’instant.')));return}
+ await famReload();toast(L(`${n} was removed.`,`${n} a été retiré.`))})};
+/* an invite link opens straight on the Join form */
+let _joinGo=false;const _fsD2=decor2;decor2=function(r){_fsD2(r);if(JOINQ&&!_joinGo&&mode==='db'&&FAM.ready&&!FAM.fid&&r!=='family'){_joinGo=true;location.hash='family'}};
+
+/* ---------- Update button: get the newest version of the app and fresh data, in one tap ----------
+   It saves anything not yet saved, asks the service worker to update, clears the offline copies, re-downloads
+   the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
+   The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
+   version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
+const APPV='mhap-v16';
+const UPD={avail:false,busy:false};
+async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
+async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
+function paintUpd(){$$('[data-a=appupdate]').forEach(b=>{b.classList.toggle('upnew',UPD.avail);b.disabled=UPD.busy;
+ const t=UPD.busy?L('Updating…','Mise à jour…'):UPD.avail?L('Update ready','Mise à jour prête'):L('Update','Mettre à jour');
+ b.title=UPD.avail?L('A newer version is ready. Tap to update.','Une nouvelle version est prête. Touchez pour mettre à jour.'):L('Get the newest version and reload your data','Obtenir la dernière version et recharger vos données');
+ const s=b.querySelector('.ul');if(s)s.textContent=t})}
+A.appupdate=async()=>{if(UPD.busy)return;UPD.busy=true;paintUpd();toast(L('Updating. Saving your changes first…','Mise à jour. Enregistrement de vos changements d’abord…'));
+ try{if(mode==='db'){await flush();for(let i=0;i<50&&saving;i++)await new Promise(r=>setTimeout(r,100))}}catch(e){}
+ try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration();if(reg)await reg.update()}catch(e){}
+ try{if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+ const files=['./','index.html','config.js','fr.js','themes.css','mhap-effects.css','phone.css','art.js','sw.js','manifest.webmanifest'];
+ if(/^https?:$/.test(location.protocol))await Promise.all(files.map(f=>fetch(f,{cache:'reload'}).catch(()=>null)));
+ try{sessionStorage.setItem('mhap-updated',APPV)}catch(e){}
+ if(window.__noReload){UPD.busy=false;paintUpd();window.__updated=true;return}
+ location.reload()};
+/* after an update, say so once */
+try{const was=sessionStorage.getItem('mhap-updated');if(was){sessionStorage.removeItem('mhap-updated');setTimeout(()=>toast(L(`Up to date (${APPV.replace('mhap-','')}). Your data was reloaded from your account.`,`À jour (${APPV.replace('mhap-','')}). Vos données ont été rechargées depuis votre compte.`)),1200)}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')updCheck()});
+setTimeout(updCheck,4000);setInterval(updCheck,30*60*1000);
+const _upD2=decor2;decor2=function(r){_upD2(r);paintUpd()};
 
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});

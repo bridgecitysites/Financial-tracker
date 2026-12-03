@@ -121,6 +121,20 @@ begin
   return f;
 end $$;
 
+-- 4b. The person who started a family can remove a member (run this file again to add it)
+create or replace function public.remove_member(fid uuid, uid uuid) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if auth.uid() is null then raise exception 'Sign in first'; end if;
+  if not exists (select 1 from public.families where id = fid and created_by = auth.uid()) then
+    raise exception 'Only the person who started the family can remove members';
+  end if;
+  if uid = auth.uid() then raise exception 'Use Leave family to remove yourself'; end if;
+  delete from public.family_members where family_id = fid and user_id = uid;
+end $$;
+revoke all on function public.remove_member(uuid, uuid) from public, anon;
+grant execute on function public.remove_member(uuid, uuid) to authenticated;
+
 -- 5. Access: signed-in people only, nothing for anonymous visitors
 revoke all on public.user_data, public.families, public.family_members, public.family_entries from anon;
 grant select, insert, update, delete on public.user_data      to authenticated;
