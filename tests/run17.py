@@ -100,6 +100,34 @@ async def main():
         # delete
         await pg.locator('[data-a=paysrcdel]').nth(1).click();await pg.wait_for_timeout(300);await pg.click('[data-a=cfm]');await pg.wait_for_timeout(500)
         chk('delete a pay source',len((await state())['me']['pay'])==1)
+        # the case from real use: "I'm currently making $22 an hour" and nothing else must still be saveable
+        await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(300)
+        await voice({'summary':'Updated your pay to $22 an hour.','ops':[{'op':'set_pay','name':'Job 1','hourly_rate':22}],'unclear':[]},"I'm currently making $22 an hour")
+        chk('rate-only pay can be confirmed',not await pg.evaluate("document.querySelector('[data-a=viok]').disabled") and 'Pay source' in await pg.inner_text('#modal'))
+        await pg.click('[data-a=viok]');await pg.wait_for_timeout(600)
+        j=[x for x in (await state())['me']['pay'] if x['name']=='Job 1'];chk('rate-only pay saved, nothing guessed',len(j)==1 and j[0]['rate']==22 and not j[0]['freq'] and not j[0]['next'] and not j[0]['hours'])
+        await pg.evaluate("location.hash='cashflow'");await pg.wait_for_timeout(400)
+        card=await pg.inner_text('#ppcard');chk('preview says what is missing','Job 1' in card and 'hours per week' in card)
+        chk('pay sources list says what to add','hours per week' in await pg.inner_text('#pscard'))
+        # photo of a work schedule through the Receipt / schedule button
+        import base64
+        open('/tmp/sched.png','wb').write(base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='))
+        await pg.evaluate("location.hash='dashboard'");await pg.wait_for_timeout(300)
+        chk('button is labelled for receipts and schedules','schedule' in (await pg.get_attribute('[data-a=receipt]','aria-label')).lower())
+        async def photo(reply):
+            await pg.evaluate(f"window.__viReply={json.dumps(reply)}")
+            async with pg.expect_file_chooser() as fc:
+                await pg.click('[data-a=receipt]')
+            await (await fc.value).set_files('/tmp/sched.png');await pg.wait_for_timeout(1200)
+        await photo({'summary':'Schedule: about 24 hours a week.','ops':[{'op':'set_pay','name':'Job 1','hours_per_week':24},{'op':'remember','note':'Schedule: Mon 9-5, Tue 9-5, Thu 12-8 (about 24 h a week)'}],'unclear':[]})
+        pr=await pg.evaluate('window.__viPrompt');chk('prompt tells the model about schedules and knows the pay source names','WORK SCHEDULE' in pr and '"paySources":[' in pr and '"Job 1"' in pr and await pg.evaluate('window.__img'))
+        chk('schedule shown for review as pay hours plus a note','Pay source' in await pg.inner_text('#modal') and 'Remember this' in await pg.inner_text('#modal') and not await pg.evaluate("document.querySelector('[data-a=viok]').disabled"))
+        await pg.click('[data-a=viok]');await pg.wait_for_timeout(600)
+        s=await state();j=[x for x in s['me']['pay'] if x['name']=='Job 1'][0]
+        chk('hours filled in from the schedule, rate kept, nothing guessed',j['hours']==24 and j['rate']==22 and not j['freq'])
+        await photo({'summary':'New schedule','ops':[{'op':'remember','note':'Schedule: Mon-Fri 10-2 (about 20 h a week)'}],'unclear':[]});await pg.click('[data-a=viok]');await pg.wait_for_timeout(600)
+        sf=[f for f in (await state())['me']['facts'] if f['t'].lower().startswith('schedule')]
+        chk('a newer schedule replaces the old schedule note',len(sf)==1 and '10-2' in sf[0]['t'])
         await pg.screenshot(path='payday17.png',full_page=False)
         print('errors',errs)
         if errs:bad.append('page errors')

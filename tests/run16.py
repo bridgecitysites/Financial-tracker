@@ -58,8 +58,8 @@ async def main():
         await pg.click('[data-a=vicancel]');await pg.wait_for_timeout(500)
         chk('cancel saves nothing',len((await state())['me']['facts'])==1 and 'No changes were made' in await pg.inner_text('#chat'))
         # 7. a broken offer is flagged and cannot be confirmed
-        await say({'reply':'ok','summary':'x','ops':[{'op':'set_pay','name':'X','hourly_rate':0,'hours_per_week':10,'pay_frequency':'weekly'},{'op':'edit_recurring','name':'Does not exist','amount':5}],'unclear':[]},'bad')
-        chk('broken offers flagged, confirm disabled',await pg.evaluate("document.querySelector('[data-a=viok]').disabled") and 'Add an hourly rate and hours' in await pg.inner_text('#modal'))
+        await say({'reply':'ok','summary':'x','ops':[{'op':'set_pay','name':'X'},{'op':'edit_recurring','name':'Does not exist','amount':5}],'unclear':[]},'bad')
+        chk('broken offers flagged, confirm disabled',await pg.evaluate("document.querySelector('[data-a=viok]').disabled") and 'Add some pay details' in await pg.inner_text('#modal'))
         await pg.click('[data-a=vicancel]');await pg.wait_for_timeout(300)
         # 8. duplicate fact is not offered twice
         await say({'reply':'ok','summary':'x','ops':[{'op':'remember','note':'works about 30 hours a week'}],'unclear':[]},'again')
