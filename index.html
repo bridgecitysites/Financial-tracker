@@ -2185,7 +2185,7 @@ let _joinGo=false;const _fsD2=decor2;decor2=function(r){_fsD2(r);if(JOINQ&&!_joi
    the app's files past the browser cache, then reloads, which also re-reads your data and family from Supabase.
    The app also checks on its own (on load and whenever you come back to it) and marks the button when a newer
    version is waiting. APPV must match CACHE in sw.js: bump both on every release. */
-const APPV='mhap-v24';
+const APPV='mhap-v25';
 const UPD={avail:false,busy:false};
 async function swVer(){try{const r=await fetch('sw.js?v='+Date.now(),{cache:'no-store'});if(!r.ok)return null;const m=(await r.text()).match(/CACHE\s*=\s*'([^']+)'/);return m?m[1]:null}catch(e){return null}}
 async function updCheck(){if(!/^https?:$/.test(location.protocol))return;const v=await swVer();UPD.avail=!!v&&v!==APPV;paintUpd()}
@@ -2584,6 +2584,38 @@ const _vcf19=V.cashflow;V.cashflow=function(){const h=_vcf19(),ins=ppCard()+payS
 const _vd19=V.dashboard;V.dashboard=function(){const h=_vd19();if(!payList(S).length)return h;const end=ppEnd('next');if(!end)return h;const p=payPreview(end),i=h.indexOf('<section');
  const c=`<section class="card" id="ppmini"><div class="ch"><h2>${esc(L('Next payday','Prochaine paie'))}: ${esc(dLab(end))}</h2><a class="btn sm" href="#cashflow">${esc(L('Payday preview','Aperçu de paie'))}</a></div><p>${esc(L('Expect','Prévoyez'))} <b>${esc(sgn(p.pay))}</b>${p.bills?` ${esc(L('and bills of','et des factures de'))} <b>${esc(sgn(p.bills))}</b>`:''}, ${esc(L('leaving chequing around','pour un solde chèques d’environ'))} <b>${esc(f2(p.after))}</b>.</p></section>`;
  return i>0?h.slice(0,i)+c+h.slice(i):h+c};
+/* ---------- Business tab (extra20) ----------
+   A private page for the owner (famAdmin) that shows Bridge City Studio's totals from the summary file
+   the Studio app makes on the owner's PC (Money > CFO > Summary for MHAP). The owner picks the file;
+   it is kept in this browser only (localStorage mhap-biz-<uid>), never in S, never in Supabase,
+   never sent to the AI. Other family members never see the page. Remove clears it from this device. */
+NAV.push(['business',L('Business','Entreprise')]);NICON.business='💼';ROMAN.push('XVI');
+const BIZK=()=>'mhap-biz-'+(UID||'x');
+function bizGet(){try{const j=JSON.parse(localStorage.getItem(BIZK())||'null');return j&&j.kind==='bridge-city-studio-summary'?j:null}catch(e){return null}}
+const bz$=v=>v==null||v===''?'—':new Intl.NumberFormat(LANG==='fr'?'fr-CA':'en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:Math.round(v*100)%100?2:0}).format(v);
+function bizCheck(j){const n=v=>v==null||typeof v==='number';if(!j||j.kind!=='bridge-city-studio-summary'||j.version!==1)return L('That file is not a Bridge City Studio summary.','Ce fichier n’est pas un résumé de Bridge City Studio.');
+ if(!/^\d{4}-\d{2}-\d{2}$/.test(j.madeOn||''))return L('The summary has no date.','Le résumé n’a pas de date.');
+ if(![j.yearToDate,j.last12Months].every(p=>p&&n(p.sales)&&n(p.costs)&&n(p.profit))||!Array.isArray(j.months)||j.months.length>24)return L('The summary is incomplete.','Le résumé est incomplet.');
+ return ''}
+const _navH20=navHTML;navHTML=function(r,rv){const i=NAV.findIndex(x=>x[0]==='business');if(i<0||famAdmin())return _navH20(r,rv);const x=NAV.splice(i,1),h=_navH20(r,rv);NAV.splice(i,0,...x);return h};
+V.business=()=>{if(!famAdmin())return`<div class="vh"><div><h1>${esc(L('Not available','Non disponible'))}</h1><p class="mute">${esc(L('This page is only for the account owner.','Cette page est réservée au titulaire du compte.'))}</p></div></div>`;
+ const j=bizGet(),pick=`<label class="btn p">${esc(L(j?'Load a newer summary':'Load the summary file','Charger le fichier résumé'))}<input type="file" id="bizfile" accept="application/json,.json" hidden></label>`;
+ const head=`<div class="vh"><div><h1>${esc(L('Business','Entreprise'))}</h1><p class="mute">${esc(L('Bridge City Studio, from the summary file the Studio app makes on your PC. Totals only: no clients, contacts or notes. It stays in this browser: it is not saved to your account, not shared with family and not sent to the AI.','Bridge City Studio, d’après le fichier résumé produit par l’app Studio sur votre ordinateur. Totaux seulement : aucun client, contact ni note. Il reste dans ce navigateur : il n’est pas enregistré dans votre compte, ni partagé avec la famille, ni envoyé à l’IA.'))}</p></div><div>${pick}</div></div>`;
+ if(!j)return head+`<section class="card"><h2>${esc(L('No summary yet','Aucun résumé pour l’instant'))}</h2><p>${esc(L('In the Studio app on your PC, open Money, then CFO, then Summary for MHAP. Then load that file here.','Dans l’app Studio sur votre ordinateur, ouvrez Argent, puis CFO, puis « Summary for MHAP ». Chargez ensuite ce fichier ici.'))}</p></section>`;
+ const age=Math.round((new Date(TODAY)-new Date(j.madeOn))/864e5),c=j.cash||{},y=j.yearToDate,t=j.last12Months,rw=c.runwayMonths==='growing'?L('Growing','En hausse'):c.runwayMonths==null?'—':L(`${c.runwayMonths} months`,`${c.runwayMonths} mois`);
+ const kp=(a,b)=>`<div><div class="lbl">${esc(a)}</div><b>${esc(b)}</b></div>`,top=Math.max(1,...j.months.map(m=>Math.max(m.sales||0,m.costs||0)));
+ return head+`<p class="mute">${esc(L(`Summary made ${j.madeOn}`,`Résumé produit le ${j.madeOn}`))}${age>7?` · <b>${esc(L(`${age} days old: load a newer one for current numbers`,`vieux de ${age} jours : chargez-en un plus récent`))}</b>`:''}</p>
+<section class="hero" style="grid-template-columns:minmax(220px,1fr) 2fr" aria-label="${esc(L('Business totals','Totaux de l’entreprise'))}"><div><div class="lbl">${esc(L('Profit this year','Profit cette année'))}</div><div class="hn">${esc(bz$(y.profit))}</div><div class="hc">${esc(L(`Sales ${bz$(y.sales)}, costs ${bz$(y.costs)}`,`Ventes ${bz$(y.sales)}, coûts ${bz$(y.costs)}`))}</div></div>
+<div class="hr" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;align-content:center">${kp(L('Cash in the books','Encaisse aux livres'),bz$(c.inBooks))}${kp(L('Sales tax owed','Taxes de vente dues'),bz$(c.salesTaxOwed))}${kp(L('Cash after tax','Encaisse après taxes'),bz$(c.afterTax))}${kp(L('Runway','Autonomie'),rw)}${kp(L('Clients owe','Dû par les clients'),bz$((j.owedToStudio||{}).total))}</div></section>
+<div class="grid"><section class="card"><h2>${esc(L('Last 12 months','12 derniers mois'))}: ${esc(bz$(t.profit))}</h2><div class="scroll"><table class="tbl"><thead><tr><th>${esc(L('Month','Mois'))}</th><th class="num">${esc(L('Sales','Ventes'))}</th><th class="num">${esc(L('Costs','Coûts'))}</th><th class="num">${esc(L('Profit','Profit'))}</th><th></th></tr></thead><tbody>${j.months.map(m=>`<tr><td>${esc(m.ym)}</td><td class="num">${esc(bz$(m.sales))}</td><td class="num">${esc(bz$(m.costs))}</td><td class="num ${m.profit<0?'neg':'pos'}">${esc(bz$(m.profit))}</td><td><span style="display:inline-block;height:8px;border-radius:4px;background:currentColor;opacity:.5;width:${Math.round((m.sales||0)/top*120)}px"></span></td></tr>`).join('')}</tbody></table></div></section>
+<section class="card"><h2>${esc(L('Coming up','À venir'))}</h2>${(j.nextTaxDates||[]).length?`<table class="tbl"><tbody>${j.nextTaxDates.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.what)}</td><td class="num">${d.amount==null?'':esc(bz$(d.amount))}</td></tr>`).join('')}</tbody></table>`:`<p class="mute">${esc(L('No tax dates waiting.','Aucune date fiscale en attente.'))}</p>`}
+<p>${esc(L('Owed to the government','Dû au gouvernement'))}: PST ${esc(bz$((j.owedToGovernment||{}).pst))}, GST ${esc(bz$((j.owedToGovernment||{}).gst))}. ${esc(L('Care plans','Forfaits d’entretien'))} ${esc(bz$((j.monthly||{}).carePlans))} ${esc(L('a month against bills of','par mois, contre des factures de'))} ${esc(bz$((j.monthly||{}).repeatingBills))}.</p>
+<p class="mute">${esc(L(`Studio findings: ${j.findings?.act||0} to act on, ${j.findings?.watch||0} to watch. Details are in the Studio app.`,`Constats du Studio : ${j.findings?.act||0} à régler, ${j.findings?.watch||0} à surveiller. Détails dans l’app Studio.`))}</p>
+<p><button class="btn" data-a="bizdel">${esc(L('Remove from this device','Retirer de cet appareil'))}</button></p></section></div>`};
+A.bizdel=()=>{try{localStorage.removeItem(BIZK())}catch(e){}toast(L('Business summary removed from this device.','Résumé retiré de cet appareil.'));render()};
+document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='bizfile'||!el.files||!el.files[0])return;if(!famAdmin())return;const f=el.files[0];if(f.size>200000){toast(L('That file is too big to be a summary.','Ce fichier est trop gros pour être un résumé.'));return}
+ f.text().then(txt=>{let j;try{j=JSON.parse(txt)}catch(x){toast(L('That file is not readable.','Ce fichier est illisible.'));return}const bad=bizCheck(j);if(bad){toast(bad);return}try{localStorage.setItem(BIZK(),JSON.stringify(j))}catch(x){toast(L('This browser could not keep the file.','Ce navigateur n’a pas pu garder le fichier.'));return}toast(L('Business summary loaded on this device.','Résumé chargé sur cet appareil.'));render()})});
+
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el)return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el)}});
 document.addEventListener('submit',e=>{const f=e.target.closest('form[data-form]');if(!f)return;e.preventDefault();const h=FM[f.dataset.form];if(h)h(new FormData(f),f)});
