@@ -33,7 +33,7 @@ const payDesc=s=>[s.kind==='fixed'?(pos(s.amount)>0?f2(pos(s.amount)):''):pos(s.
 /* ---- the new ops ---- */
 Object.assign(OPS,{
  remember:['About you','Remember this',[['note','What to remember','text']]],
- set_pay:['About you','Pay source',[['name','Name','text'],['rate','Hourly rate','text'],['hours','Hours per week','text'],['amount','Fixed amount per paycheque','text'],['freq','Paid','pfreq'],['next','Next payday','pdate'],['net','Take-home per paycheque (optional)','text']]],
+ set_pay:['About you','Pay source',[['name','Name','text'],['rate','Hourly rate','text'],['hours','Hours per week','text'],['amount','Fixed amount per paycheque','text'],['freq','Paid','pfreq'],['next','Next payday','pdate'],['net','Take-home per paycheque (optional)','text'],['tax','Estimated tax % (optional)','text']]],
  edit_recurring:['Recurring & bills','Change a recurring amount',[['rid','Item','rec'],['amount','New amount','num']]]});
 const _vr19=viResolve;viResolve=function(raw){raw=Array.isArray(raw)?raw:[];const mine=[];const rest=[];
  raw.forEach(o=>{if(o&&typeof o==='object'&&['remember','set_pay','edit_recurring'].includes(o.op))mine.push(o);else rest.push(o)});
@@ -42,14 +42,16 @@ const _vr19=viResolve;viResolve=function(raw){raw=Array.isArray(raw)?raw:[];cons
   if(o.op==='remember'){const note=String(o.note||o.fact||'').replace(/\s+/g,' ').trim().slice(0,200);if(!note)return;
    if(meFacts().some(f=>lc0(f.t)===lc0(note)))return;extra.push({op:o.op,note,on:true})}
   else if(o.op==='set_pay'){const f=String(o.pay_frequency||o.frequency||'').toLowerCase().replace(/[^a-z]/g,'');const fixed=o.fixed_amount_per_paycheque!=null?o.fixed_amount_per_paycheque:o.amount;
-   extra.push({op:o.op,name:String(o.name||'Job').replace(/\s+/g,' ').trim().slice(0,40)||'Job',rate:strN(o.hourly_rate!=null?o.hourly_rate:o.rate),hours:strN(o.hours_per_week!=null?o.hours_per_week:o.hours),amount:strN(fixed),freq:PERIODS[f]?f:'',next:isDate(o.next_payday)?o.next_payday:'',net:strN(o.take_home_per_paycheque),on:true})}
+   extra.push({op:o.op,name:String(o.name||'Job').replace(/\s+/g,' ').trim().slice(0,40)||'Job',rate:strN(o.hourly_rate!=null?o.hourly_rate:o.rate),hours:strN(o.hours_per_week!=null?o.hours_per_week:o.hours),amount:strN(fixed),freq:PERIODS[f]?f:'',next:isDate(o.next_payday)?o.next_payday:payRoll(o.last_payday,PERIODS[f]?f:''),net:strN(o.take_home_per_paycheque),tax:pos(o.tax_percent)>0&&pos(o.tax_percent)<100?String(Math.round(pos(o.tax_percent)*10)/10):'',on:true})}
   else if(o.op==='edit_recurring'){const r=pick(S.recurM,o.name);extra.push({op:o.op,rid:r?r.id:'',amount:pos(o.amount),on:true})}});
  return[...base,...extra]};
+/* a pay date from an old stub rolls forward by the pay frequency to the next payday from today (twice a month can't be rolled reliably, so it stays empty) */
+function payRoll(last,f){if(!isDate(last)||!f||f==='semimonthly')return'';let d=last;for(let i=0;i<600&&d<TODAY;i++)d=f==='weekly'?addD(d,7):f==='biweekly'?addD(d,14):(()=>{const ym=addM(d.slice(0,7),1);return ym+'-'+pad(Math.min(+last.slice(8),dim(ym)))})();return d>=TODAY?d:''}
 const payHas=o=>payList(S).find(s=>lc0(s.name)===lc0(o.name));
 const _ob19=opBad;opBad=function(o){
  if(o.op==='remember')return String(o.note||'').trim()?'':L('Add a note','Ajoutez une note');
  if(o.op==='set_pay'){if(!String(o.name||'').trim())return L('Add a name','Ajoutez un nom');
-  if(!(pos(o.rate)>0||pos(o.hours)>0||pos(o.amount)>0||PERIODS[o.freq]||isDate(o.next)||pos(o.net)>0))return L('Add some pay details: a rate, hours, an amount or a schedule','Ajoutez des détails : un taux, des heures, un montant ou un calendrier');
+  if(!(pos(o.rate)>0||pos(o.hours)>0||pos(o.amount)>0||PERIODS[o.freq]||isDate(o.next)||pos(o.net)>0||pos(o.tax)>0))return L('Add some pay details: a rate, hours, an amount or a schedule','Ajoutez des détails : un taux, des heures, un montant ou un calendrier');
   if(o.freq&&!PERIODS[o.freq])return L('Pick how often you are paid','Choisissez la fréquence de paie');if(o.next&&!isDate(o.next))return L('Use a date for the next payday','Utilisez une date pour la prochaine paie');return''}
  if(o.op==='edit_recurring')return S.recurM.some(r=>r.id===o.rid)?(pos(o.amount)>0?'':L('Add an amount','Ajoutez un montant')):L('Pick the recurring item','Choisissez l’élément récurrent');
  return _ob19(o)};
@@ -64,12 +66,12 @@ const _ap19=applyPersonal;applyPersonal=function(st,ops){_ap19(st,ops);
   if(o.op==='remember'){const me=meEnsure(st);if(/^schedule\b/i.test(String(o.note)))me.facts=me.facts.filter(f=>!/^schedule\b/i.test(f.t));me.facts.push({id:uid(),t:String(o.note).slice(0,200),d:TODAY});if(me.facts.length>40)me.facts=me.facts.slice(-40)}
   else if(o.op==='set_pay'){const me=meEnsure(st);let s=me.pay.find(x=>lc0(x.name)===lc0(o.name));if(!s){s={id:uid(),name:o.name,kind:'hourly',rate:0,hours:0,amount:0,freq:'',next:'',net:0,tax:0};me.pay.push(s)}
    if(pos(o.rate)>0)s.rate=pos(o.rate);if(pos(o.hours)>0)s.hours=pos(o.hours);if(pos(o.amount)>0)s.amount=pos(o.amount);s.kind=pos(s.amount)>0&&!(pos(s.rate)>0)?'fixed':'hourly'
-   if(PERIODS[o.freq])s.freq=o.freq;if(isDate(o.next))s.next=o.next;if(pos(o.net)>0)s.net=pos(o.net)}
+   if(PERIODS[o.freq])s.freq=o.freq;if(isDate(o.next))s.next=o.next;if(pos(o.net)>0)s.net=pos(o.net);if(pos(o.tax)>0&&pos(o.tax)<100)s.tax=pos(o.tax)}
   else if(o.op==='edit_recurring'){const r=st.recurM.find(x=>x.id===o.rid);if(r)r.amt=(r.amt<0?-1:1)*pos(o.amount)}})};
 const _os19=opSentence;opSentence=function(o){switch(o.op){
  case'remember':return L(`I’ll remember: ${o.note}`,`Je retiendrai : ${o.note}`);
  case'set_pay':{const hrs=pos(o.rate)>0&&pos(o.hours)>0,t=hrs?`${f2(pos(o.rate))} ${L('an hour','l’heure')}, ${pos(o.hours)} ${L('hours a week','heures par semaine')}`:pos(o.amount)>0?f2(pos(o.amount)):L('updated details','détails mis à jour');
-  return L(`Pay source “${o.name}”: ${t}${o.freq?', paid '+payFreqLab(o.freq):''}${isDate(o.next)?', next payday '+dLab(o.next):''}`,`Source de paie « ${o.name} » : ${t}${o.freq?', '+payFreqLab(o.freq):''}${isDate(o.next)?', prochaine paie le '+dLab(o.next):''}`)}
+  return L(`Pay source “${o.name}”: ${t}${o.freq?', paid '+payFreqLab(o.freq):''}${isDate(o.next)?', next payday '+dLab(o.next):''}${pos(o.tax)>0?', about '+pos(o.tax)+'% tax':''}`,`Source de paie « ${o.name} » : ${t}${o.freq?', '+payFreqLab(o.freq):''}${isDate(o.next)?', prochaine paie le '+dLab(o.next):''}${pos(o.tax)>0?', environ '+pos(o.tax)+' % d’impôt':''}`)}
  case'edit_recurring':return L(`${fval(o,'rid','rec')} becomes ${f2(pos(o.amount))}`,`${fval(o,'rid','rec')} devient ${f2(pos(o.amount))}`)}return _os19(o)};
 
 /* ---- the payday preview engine: your pay sources + your recurring bills + your chequing balance ---- */
@@ -101,7 +103,7 @@ Reply with ONLY JSON: {"reply":"","summary":"","ops":[],"unclear":[]}
 - unclear: things you could not place.
 When they tell you something that matters later, do three things: (1) acknowledge it and say what it means in numbers, for example "$20 x 30 hours is about $2,600 a month before tax"; (2) offer ops so the app remembers it; (3) if a pay source has "missing" details in aboutYou, or a key detail is unknown (how often they are paid, hours per week, the date of the NEXT payday, before or after tax), ask ONE short question in reply and offer only what you are sure of for now. Pay sources feed the app's Payday preview (Cash flow & reports page): use payPreview to answer "what will I have at my next payday, in a week, in two weeks, in a month?" with their numbers and mention the preview shows each payday and bill. Pay is not a transaction and not a recurring item: use set_pay.
 Ops you may offer (names exactly as in names; amounts are positive numbers):
-{"op":"set_pay","name":"Job","hourly_rate":0,"hours_per_week":0,"fixed_amount_per_paycheque":0,"pay_frequency":"weekly|biweekly|semimonthly|monthly","next_payday":"YYYY-MM-DD","take_home_per_paycheque":0}  (a pay source; offer it even if only part is known, and the app will say what is missing. Hourly work: hourly_rate + hours_per_week. A side gig that pays a set amount: fixed_amount_per_paycheque and its own name. NEVER guess the frequency, hours or the next payday: leave out anything they have not said, then ask for it. Use the same name again to update a source)
+{"op":"set_pay","name":"Job","hourly_rate":0,"hours_per_week":0,"fixed_amount_per_paycheque":0,"pay_frequency":"weekly|biweekly|semimonthly|monthly","next_payday":"YYYY-MM-DD","take_home_per_paycheque":0,"tax_percent":0,"last_payday":"YYYY-MM-DD"}  (a pay source; offer it even if only part is known, and the app will say what is missing. Hourly work: hourly_rate + hours_per_week. A side gig that pays a set amount: fixed_amount_per_paycheque and its own name. NEVER guess the frequency, hours or the next payday: leave out anything they have not said, then ask for it. Use the same name again to update a source)
 {"op":"remember","note":"short fact about them, one line"}  (lasting facts only: job, schedule, rent, partner's income, plans. Not questions, and nothing already in aboutYou.notes)
 {"op":"edit_recurring","name":"<existing item in names.yourRecurring>","amount":0}
 {"op":"add_shift","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM"}  (a work shift on a date they gave with start and end times; it fills their Simulate calendar. Never guess a time)
