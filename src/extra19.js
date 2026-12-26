@@ -104,6 +104,8 @@ Ops you may offer (names exactly as in names; amounts are positive numbers):
 {"op":"set_pay","name":"Job","hourly_rate":0,"hours_per_week":0,"fixed_amount_per_paycheque":0,"pay_frequency":"weekly|biweekly|semimonthly|monthly","next_payday":"YYYY-MM-DD","take_home_per_paycheque":0}  (a pay source; offer it even if only part is known, and the app will say what is missing. Hourly work: hourly_rate + hours_per_week. A side gig that pays a set amount: fixed_amount_per_paycheque and its own name. NEVER guess the frequency, hours or the next payday: leave out anything they have not said, then ask for it. Use the same name again to update a source)
 {"op":"remember","note":"short fact about them, one line"}  (lasting facts only: job, schedule, rent, partner's income, plans. Not questions, and nothing already in aboutYou.notes)
 {"op":"edit_recurring","name":"<existing item in names.yourRecurring>","amount":0}
+{"op":"add_shift","date":"YYYY-MM-DD","start":"HH:MM","end":"HH:MM"}  (a work shift on a date they gave with start and end times; it fills their Simulate calendar. Never guess a time)
+{"op":"week_day","day":"mon|tue|wed|thu|fri|sat|sun","start":"HH:MM","end":"HH:MM"}  (a shift they work every week)
 {"op":"set_budget","category":"","amount":0,"month":"YYYY-MM"}
 {"op":"add_goal","name":"","target":0,"by":"YYYY-MM"}
 {"op":"add_to_goal","goal":"","amount":0}
