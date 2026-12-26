@@ -57,6 +57,14 @@ ok.push(['tapped day saved', JSON.stringify(await cal()) === '[26,27,29,30]']);
 await pg.evaluate("document.querySelector('#simweek').open=true"); await pg.fill('#simweek input[name=mons]', '09:00'); await pg.fill('#simweek input[name=mone]', '17:00'); await pg.click('#simweek button.p'); await wait(500);
 await pg.click('[data-a=simym][data-v="1"]'); await wait(300); ok.push(['usual Mondays filled in', (await cal()).includes(18) && (await cal()).includes(25)]);
 await wait(2000); const saved = await pg.evaluate("localStorage.getItem('SBMOCK')||''"); ok.push(['schedule saved with the account', saved.includes('2026-12-29') && saved.includes('"mon"')]);
+// a photo of an old pay stub: rate, frequency, tax % and the next payday worked out from the stub's pay date
+fs.writeFileSync(path.join(OUT, 'stub.png'), Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64'));
+await pg.evaluate(`window.__viReply=${JSON.stringify({ summary: 'From your pay stub.', unclear: [], ops: [{ op: 'set_pay', name: 'Job', hourly_rate: 21.5, pay_frequency: 'biweekly', last_payday: '2026-11-27', tax_percent: 18.43, hours_per_week: 32 }] })}`);
+const fc = pg.waitForEvent('filechooser'); await pg.click('[data-a=receipt]'); await (await fc).setFiles(path.join(OUT, 'stub.png')); await wait(1200);
+const sp = await pg.evaluate('window.__viPrompt||""'), sm = await pg.innerText('#modal');
+ok.push(['photo prompt reads pay stubs', !sp || sp.includes('IF IT IS A PAY STUB')], ['review shows tax %', /18\.4/.test(sm)], ['next payday rolled to Jan 8', /Jan 8/.test(sm)]);
+await pg.click('[data-a=viok]'); await wait(2500); const s2 = await pg.evaluate("localStorage.getItem('SBMOCK')||''");
+ok.push(['stub saved to pay source', s2.includes('"rate":21.5') && s2.includes('"tax":18.4') && s2.includes('"next":"2027-01-08"')]);
 // phone
 const ph = await page({ width: 390, height: 844 }); await ph.evaluate("location.hash='simulate'"); await wait(700);
 ok.push(['phone: no sideways scroll', await ph.evaluate('document.documentElement.scrollWidth<=innerWidth+1')]); await ph.screenshot({ path: path.join(OUT, 'simulate-phone.png'), fullPage: true });
