@@ -1045,3 +1045,18 @@ html[lang^=fr] #view .tbl:has([data-fc]) td:nth-child(3)::before{content:"Budget
 /* the family part of Setup (src/extra18.js) */
 .famsec{display:grid;gap:18px;margin:18px 0}
 .famsec-h{margin:6px 0 -6px;font-size:20px}
+
+/* Simulate tab (src/extra22.js): the schedule calendar */
+.simcal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:.5rem 0}
+.simcal .wd{font-size:.75rem;color:var(--mute);text-align:center;text-transform:capitalize}
+.simcal button.sd{min-height:64px;text-align:left;padding:4px 6px;border:1px solid var(--rule);border-radius:8px;background:var(--panel);color:var(--ink);font:inherit;font-size:.74rem;line-height:1.25;display:flex;flex-direction:column;gap:1px;cursor:pointer;overflow:hidden}
+.simcal button.sd b{font-size:.85rem}
+.simcal button.sd.wk{background:color-mix(in srgb,var(--g) 24%,var(--panel));border-color:var(--g)}
+.simcal button.sd.pat{background:color-mix(in srgb,var(--g) 11%,var(--panel));border-style:dashed}
+.simcal button.sd.off{color:var(--mute)}
+.simcal button.sd.today{outline:2px solid var(--g);outline-offset:1px}
+.simcal button.sd.past{opacity:.6}
+.simpick{display:flex;flex-direction:column;gap:.4rem;margin-bottom:.6rem}
+.simwk{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:.5rem;margin:.6rem 0}
+.simch{width:100%;height:auto;max-height:240px;color:var(--mute)}
+@media (max-width:640px){.simcal{gap:2px}.simcal button.sd{min-height:54px;font-size:.62rem;padding:2px 3px}.simcal button.sd b{font-size:.75rem}}
