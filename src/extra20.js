@@ -1,11 +1,31 @@
 /* ---------- Business tab (extra20) ----------
    A private page for the owner (famAdmin) that shows Bridge City Studio's totals from the summary file
    the Studio app makes on the owner's PC (Money > CFO > Summary for MHAP). The owner picks the file;
-   it is kept in this browser only (localStorage mhap-biz-<uid>), never in S, never in Supabase,
-   never sent to the AI. Other family members never see the page. Remove clears it from this device. */
-NAV.push(['business',L('Business','Entreprise')]);NICON.business='💼';ROMAN.push('XVI');
+   it is kept in the owner's private account row (user_data doc "biz") or, if switched, this browser only
+   (localStorage mhap-biz-<uid>); never in S, never sent to the AI. Other family members never see the page.
+   Remove clears both places. */
+NAV.push(['business',L('Business','Entreprise')]);NICON.business='💼';HK.business='K';ROMAN.push('XVI');
 const BIZK=()=>'mhap-biz-'+(UID||'x');
-function bizGet(){try{const j=JSON.parse(localStorage.getItem(BIZK())||'null');return j&&j.kind==='bridge-city-studio-summary'?j:null}catch(e){return null}}
+/* where it is kept (owner, 2026-12-23): the owner's own user_data row "biz" by default (Row Level Security: only that login
+   reads it; phone and PC both see it), or this browser only. Never in S, so never in the AI context, exports, family or Undo. */
+const BIZ={acct:null};
+const bizWhereK=()=>'mhap-biz-where-'+(UID||'x');
+const bizWhere=()=>{try{return localStorage.getItem(bizWhereK())==='device'?'device':'account'}catch(e){return'account'}};
+const bizOk=j=>j&&j.kind==='bridge-city-studio-summary'?j:null;
+function bizDev(){try{return bizOk(JSON.parse(localStorage.getItem(BIZK())||'null'))}catch(e){return null}}
+function bizGet(){return bizWhere()==='device'?bizDev():bizOk(BIZ.acct)}
+/* second guard on the few text fields: nothing that looks like an email, phone number or long digit run is kept */
+const bizScrub=v=>String(v==null?'':v).replace(/[\w.+-]+@[\w-]+(\.[\w-]+)+/g,'[removed]').replace(/(\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]?\d{3}[\s.-]?\d{4}\b/g,'[removed]').replace(/\b\d{9,}\b/g,'[removed]').slice(0,120);
+function bizClean(j){j=JSON.parse(JSON.stringify(j));j.business=bizScrub(j.business||'Bridge City Studio');(j.nextTaxDates||[]).forEach(d=>{d.what=bizScrub(d.what);d.date=String(d.date||'').slice(0,10)});
+ ['cash','owedToStudio','owedToGovernment','monthly','findings','yearToDate','last12Months'].forEach(k=>{if(j[k]&&typeof j[k]==='object')Object.keys(j[k]).forEach(x=>{const v=j[k][x];if(typeof v==='string')j[k][x]=bizScrub(v)})});return j}
+async function bizPut(j,where){where=where||bizWhere();
+ if(where==='device'){try{localStorage.setItem(BIZK(),JSON.stringify(j));return true}catch(x){toast(L('This browser could not keep the file.','Ce navigateur n’a pas pu garder le fichier.'));return false}}
+ if(!SB)return false;const{error}=await SB.from('user_data').upsert([{user_id:UID,doc:'biz',body:j,updated_at:new Date().toISOString()}],{onConflict:'user_id,doc'});
+ if(error){toast(L('Couldn’t save to your account just now. Try again.','Impossible d’enregistrer dans votre compte pour l’instant. Réessayez.'));return false}BIZ.acct=j;return true}
+async function bizDrop(where){if(where==='device'){try{localStorage.removeItem(BIZK())}catch(e){}return true}
+ if(!SB)return false;const{error}=await SB.from('user_data').delete().eq('user_id',UID).in('doc',['biz']);if(error)return false;BIZ.acct=null;return true}
+/* the account copy arrives with the person's other rows at sign-in; it is picked out here and never reaches S */
+const _fr20=fromRows;fromRows=function(rows){const b=(rows||[]).find(r=>r&&r.doc==='biz');BIZ.acct=b?bizOk(b.body):null;return _fr20((rows||[]).filter(r=>!r||r.doc!=='biz'))};
 const bz$=v=>v==null||v===''?'—':new Intl.NumberFormat(LANG==='fr'?'fr-CA':'en-CA',{style:'currency',currency:'CAD',maximumFractionDigits:Math.round(v*100)%100?2:0}).format(v);
 function bizCheck(j){const n=v=>v==null||typeof v==='number';if(!j||j.kind!=='bridge-city-studio-summary'||j.version!==1)return L('That file is not a Bridge City Studio summary.','Ce fichier n’est pas un résumé de Bridge City Studio.');
  if(!/^\d{4}-\d{2}-\d{2}$/.test(j.madeOn||''))return L('The summary has no date.','Le résumé n’a pas de date.');
@@ -14,8 +34,8 @@ function bizCheck(j){const n=v=>v==null||typeof v==='number';if(!j||j.kind!=='br
 const _navH20=navHTML;navHTML=function(r,rv){const i=NAV.findIndex(x=>x[0]==='business');if(i<0||famAdmin())return _navH20(r,rv);const x=NAV.splice(i,1),h=_navH20(r,rv);NAV.splice(i,0,...x);return h};
 V.business=()=>{if(!famAdmin())return`<div class="vh"><div><h1>${esc(L('Not available','Non disponible'))}</h1><p class="mute">${esc(L('This page is only for the account owner.','Cette page est réservée au titulaire du compte.'))}</p></div></div>`;
  const j=bizGet(),pick=`<label class="btn p">${esc(L(j?'Load a newer summary':'Load the summary file','Charger le fichier résumé'))}<input type="file" id="bizfile" accept="application/json,.json" hidden></label>`;
- const head=`<div class="vh"><div><h1>${esc(L('Business','Entreprise'))}</h1><p class="mute">${esc(L('Bridge City Studio, from the summary file the Studio app makes on your PC. Totals only: no clients, contacts or notes. It stays in this browser: it is not saved to your account, not shared with family and not sent to the AI.','Bridge City Studio, d’après le fichier résumé produit par l’app Studio sur votre ordinateur. Totaux seulement : aucun client, contact ni note. Il reste dans ce navigateur : il n’est pas enregistré dans votre compte, ni partagé avec la famille, ni envoyé à l’IA.'))}</p></div><div>${pick}</div></div>`;
- if(!j)return head+`<section class="card"><h2>${esc(L('No summary yet','Aucun résumé pour l’instant'))}</h2><p>${esc(L('In the Studio app on your PC, open Money, then CFO, then Summary for MHAP. Then load that file here.','Dans l’app Studio sur votre ordinateur, ouvrez Argent, puis CFO, puis « Summary for MHAP ». Chargez ensuite ce fichier ici.'))}</p></section>`;
+ const head=`<div class="vh"><div><h1>${esc(L('Business','Entreprise'))}</h1><p class="mute">${esc(L('Bridge City Studio, from the summary file the Studio app makes on your PC. Totals only: no clients, contacts or notes. Only your login sees it. It is not shared with family and not sent to the AI.','Bridge City Studio, d’après le fichier résumé produit par l’app Studio sur votre ordinateur. Totaux seulement : aucun client, contact ni note. Seule votre connexion le voit. Il n’est ni partagé avec la famille, ni envoyé à l’IA.'))}</p></div><div>${pick}</div></div>`;
+ if(!j)return head+`<section class="card"><h2>${esc(L('No summary yet','Aucun résumé pour l’instant'))}</h2><p>${esc(L('In the Studio app on your PC, open Money, then CFO, then Summary for MHAP. Then load that file here.','Dans l’app Studio sur votre ordinateur, ouvrez Argent, puis CFO, puis « Summary for MHAP ». Chargez ensuite ce fichier ici.'))}</p></section>${bizWhereCard(false)}`;
  const age=Math.round((new Date(TODAY)-new Date(j.madeOn))/864e5),c=j.cash||{},y=j.yearToDate,t=j.last12Months,rw=c.runwayMonths==='growing'?L('Growing','En hausse'):c.runwayMonths==null?'—':L(`${c.runwayMonths} months`,`${c.runwayMonths} mois`);
  const kp=(a,b)=>`<div><div class="lbl">${esc(a)}</div><b>${esc(b)}</b></div>`,top=Math.max(1,...j.months.map(m=>Math.max(m.sales||0,m.costs||0)));
  return head+`<p class="mute">${esc(L(`Summary made ${j.madeOn}`,`Résumé produit le ${j.madeOn}`))}${age>7?` · <b>${esc(L(`${age} days old: load a newer one for current numbers`,`vieux de ${age} jours : chargez-en un plus récent`))}</b>`:''}</p>
@@ -25,7 +45,18 @@ V.business=()=>{if(!famAdmin())return`<div class="vh"><div><h1>${esc(L('Not avai
 <section class="card"><h2>${esc(L('Coming up','À venir'))}</h2>${(j.nextTaxDates||[]).length?`<table class="tbl"><tbody>${j.nextTaxDates.map(d=>`<tr><td>${esc(d.date)}</td><td>${esc(d.what)}</td><td class="num">${d.amount==null?'':esc(bz$(d.amount))}</td></tr>`).join('')}</tbody></table>`:`<p class="mute">${esc(L('No tax dates waiting.','Aucune date fiscale en attente.'))}</p>`}
 <p>${esc(L('Owed to the government','Dû au gouvernement'))}: PST ${esc(bz$((j.owedToGovernment||{}).pst))}, GST ${esc(bz$((j.owedToGovernment||{}).gst))}. ${esc(L('Care plans','Forfaits d’entretien'))} ${esc(bz$((j.monthly||{}).carePlans))} ${esc(L('a month against bills of','par mois, contre des factures de'))} ${esc(bz$((j.monthly||{}).repeatingBills))}.</p>
 <p class="mute">${esc(L(`Studio findings: ${j.findings?.act||0} to act on, ${j.findings?.watch||0} to watch. Details are in the Studio app.`,`Constats du Studio : ${j.findings?.act||0} à régler, ${j.findings?.watch||0} à surveiller. Détails dans l’app Studio.`))}</p>
-<p><button class="btn" data-a="bizdel">${esc(L('Remove from this device','Retirer de cet appareil'))}</button></p></section></div>`};
-A.bizdel=()=>{try{localStorage.removeItem(BIZK())}catch(e){}toast(L('Business summary removed from this device.','Résumé retiré de cet appareil.'));render()};
+</section></div>${bizWhereCard(true)}`};
+function bizWhereCard(has){const w=bizWhere();return`<section class="card" id="bizwhere"><div class="ch"><h2>${esc(L('Where the summary is kept','Où le résumé est gardé'))}</h2>${has?`<button class="btn sm" data-a="bizdel">${esc(L('Remove from MHAP','Retirer de MHAP'))}</button>`:''}</div>
+ <div class="seg" role="group" aria-label="${esc(L('Where to keep it','Où le garder'))}"><button data-a="bizwhere" data-w="account" aria-pressed="${w==='account'}">${esc(L('My private account row','Ma rangée privée du compte'))}</button><button data-a="bizwhere" data-w="device" aria-pressed="${w==='device'}">${esc(L('This device only','Cet appareil seulement'))}</button></div>
+ <p class="mute sm">${esc(w==='account'?L('Saved in your own account row, which only your login can read, so your phone and PC both see it. Family members never do.','Enregistré dans votre rangée du compte, que seule votre connexion peut lire : téléphone et ordinateur le voient. La famille, jamais.'):L('Kept in this browser only and never sent anywhere. Load the file on each device where you want it.','Gardé dans ce navigateur seulement et jamais envoyé. Chargez le fichier sur chaque appareil voulu.'))}</p></section>`}
+A.bizdel=()=>confirmM(L('Remove the business summary from MHAP? The Studio app keeps its books; you can load it again any time.','Retirer le résumé de MHAP ? L’app Studio garde ses livres; vous pouvez le recharger.'),L('Remove','Retirer'),async()=>{closeM();await bizDrop('device');await bizDrop('account');toast(L('Business summary removed.','Résumé retiré.'));render()});
+A.bizwhere=async el=>{const to=el.dataset.w==='device'?'device':'account',from=bizWhere();if(to===from)return;const j=bizGet();
+ if(j&&!(await bizPut(j,to)))return;if(j)await bizDrop(from);try{localStorage.setItem(bizWhereK(),to)}catch(e){}
+ toast(to==='device'?L('The summary now stays on this device only.','Le résumé reste maintenant sur cet appareil seulement.'):L('The summary is now in your private account row.','Le résumé est maintenant dans votre rangée privée du compte.'));render()};
+async function bizKeep(j){j=bizClean(j);const cur=bizGet(),go=async()=>{if(await bizPut(j)){toast(L('Business summary loaded.','Résumé chargé.'));render()}};
+ if(cur&&cur.madeOn&&j.madeOn<cur.madeOn){confirmM(L(`This summary (${j.madeOn}) is older than the one you have (${cur.madeOn}). Use it anyway?`,`Ce résumé (${j.madeOn}) est plus ancien que celui que vous avez (${cur.madeOn}). L’utiliser quand même ?`),L('Use the older one','Utiliser l’ancien'),()=>{closeM();go()});return}go()}
 document.addEventListener('change',e=>{const el=e.target;if(!el||el.id!=='bizfile'||!el.files||!el.files[0])return;if(!famAdmin())return;const f=el.files[0];if(f.size>200000){toast(L('That file is too big to be a summary.','Ce fichier est trop gros pour être un résumé.'));return}
- f.text().then(txt=>{let j;try{j=JSON.parse(txt)}catch(x){toast(L('That file is not readable.','Ce fichier est illisible.'));return}const bad=bizCheck(j);if(bad){toast(bad);return}try{localStorage.setItem(BIZK(),JSON.stringify(j))}catch(x){toast(L('This browser could not keep the file.','Ce navigateur n’a pas pu garder le fichier.'));return}toast(L('Business summary loaded on this device.','Résumé chargé sur cet appareil.'));render()})});
+ f.text().then(txt=>{let j;try{j=JSON.parse(txt)}catch(x){toast(L('That file is not readable.','Ce fichier est illisible.'));return}const bad=bizCheck(j);if(bad){toast(bad);return}bizKeep(j)})});
+/* phone More sheet: Business sits under "Plan ahead" for the owner */
+const _mo20=A.more;A.more=function(){_mo20.apply(this,arguments);if(!famAdmin())return;const g=$$('#modal .mgrid')[2];if(!g||g.querySelector('[data-k=business]'))return;const r=(location.hash||'').slice(1);
+ g.insertAdjacentHTML('beforeend',`<button type="button" data-a="gopage" data-k="business"${r==='business'?' aria-current="page"':''}><span aria-hidden="true">${NICON.business}</span><b>${esc(L('Business','Entreprise'))}</b></button>`)};
