@@ -110,7 +110,7 @@ function simPays(W){const B=simBase(),j=B.j;if(!j||!PERIODS[j.freq]||!isDate(j.n
 function paintSim(){const o=$('#simout');if(!o)return;const W=simW(),r=simRun(W),B=simBase();
  [['share',v=>v+' %'],['xh',v=>'+'+v+' h'],['xr',v=>(v>=0?'+':'−')+f2(Math.abs(v))]].forEach(([k,f])=>{const e=$('#simv-'+k);if(e)e.textContent=f(+W[k]||0)});
  let head='';
- if(r){const wi=(+W.xh||0)||(+W.xr||0),b=wi?simRun({...W,xh:0,xr:0}):null;
+ if(r){const wi=(+W.xh||0)||(+W.xr||0)||simInc23(W).length,b=wi?simRun({...W,xh:0,xr:0,noInc:true}):null;
   head=`<section class="card" id="simres"><h2>${r.never?esc(L('At this pace it never gets there','À ce rythme, ce n’est jamais atteint')):esc(L(`Done by ${doneLab(r.m)}`,`Terminé en ${doneLab(r.m)}`))}${r.never?'':` <span class="mute sm">(${esc(monLen(r.m))})</span>`}</h2>
   ${r.items.length>1?`<div class="list">${r.items.map(x=>`<div class="li"><span>${esc(x.name)}</span><span class="num">${x.done?esc(doneLab(x.done)):'—'}</span></div>`).join('')}</div>`:''}
   ${r.interest>.5?`<p>${esc(L('Interest paid along the way','Intérêts payés en chemin'))}: <b>${f0(r.interest)}</b></p>`:''}

@@ -96,7 +96,7 @@ function chatCtx(){const c=JSON.parse(ctxJSON());
  c.names={accounts:S.accounts.map(a=>a.name),categories:S.cats.map(x=>x.name+' ('+x.group+')'),goals:S.goals.map(g=>g.name),yourRecurring:S.recurM.map(r=>({name:r.name,amount:r.amt,freq:r.freq}))};
  c.selectedMonth=SEL;return c}
 const CHATSYS=()=>`You are the MHAP chat assistant inside MHAP Financials, the user's personal finance tracker. This is a real conversation, not a search box: they may ask questions OR just tell you things about their money (pay, hours, rent, debts, plans, family situation). Be warm, plain and concrete with THEIR numbers (currency ${S.cur}). Today is ${TODAY}.
-Reply with ONLY JSON: {"reply":"","summary":"","ops":[],"unclear":[]}
+Reply with ONLY JSON: {"reply":"","summary":"","acts":[],"ops":[],"unclear":[]}
 - reply: what you say back. Plain text, under 150 words, no headings, tables or bold. Short paragraphs or lines starting with "- ".
 - ops: changes you offer to make. The app shows every op on a review screen and saves nothing until the person confirms, so never say anything is already saved; say you've put it up for review.
 - summary: one short sentence describing the offered changes (empty when ops is empty).
@@ -116,6 +116,7 @@ Ops you may offer (names exactly as in names; amounts are positive numbers):
 {"op":"add_account","name":"","type":"checking|savings|credit|invest|retire|crypto|property|vehicle|loan|other","balance":0}
 {"op":"add_category","name":"","group":"income|fixed|flex|nonmonthly|savings|transfer","budget":0}
 {"op":"set_plan","field":"age|retire|life|spend|contrib|ret|vol|infl|swr","value":0}
+${VI23().replace(/\n"say":[\s\S]*?\n(?="acts")/,"\n")}
 Rules: plain questions get ops []. Never invent an amount. Do not offer the same thing twice in a row. If they sound stressed about money, be kind and brief before anything else. For tax, legal or investment questions give the general picture and say a professional can confirm specifics. They can fix or delete anything you remember on this page.${LANG==='fr'?'\nThey may write French or English. Answer in Canadian French. Keep category, account and goal names exactly as in names.':''}`;
 
 /* ---- the conversation ---- */
@@ -127,7 +128,7 @@ ask=async function(q){q=String(q||'').trim();if(!q||UI.busy||!AI)return;
  UI.ctrl=new AbortController();let offered=null;
  try{const r=await AI.json(hist,{signal:UI.ctrl.signal,cache:false});
   last.content=String((r&&r.reply)||'').trim()||L('I’m here. Tell me more, or ask me anything about your money.','Je suis là. Dites-m’en plus, ou posez-moi une question sur votre argent.');
-  const ops=viResolve(r&&r.ops);
+  UI.vi.said=q;const ops=viResolve(r&&r.ops),did=viActs(r&&r.acts,q);if(did.length)last.content+='\n\n'+did.join(' ');
   if(ops.length){offered={ops,summary:String((r&&r.summary)||'').slice(0,300),unclear:(Array.isArray(r&&r.unclear)?r.unclear:[]).map(x=>String(x).slice(0,140)).slice(0,6)}}}
  catch(e){const code=e&&e.code;if(code==='not_granted'||code==='sampling_disabled'){AI=null;last.content='Ask AI isn\'t set up for this app yet.'}else if(code==='rate_limited')last.content='Lots of questions at once. Try again in a minute.';
   else if(code==='invalid_json'&&e.text)last.content=String(e.text).replace(/<think>[\s\S]*?<\/think>/g,'').replace(/^```(?:json)?|```$/g,'').trim().slice(0,900);

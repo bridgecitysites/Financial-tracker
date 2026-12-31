@@ -93,7 +93,7 @@ const PROVIDERS: Record<string, { name: string; key: string; run: (m: Msg[], max
     run: async (m, max) => {
       const { status, data } = await post("https://api.anthropic.com/v1/messages",
         { "x-api-key": env("ANTHROPIC_API_KEY"), "anthropic-version": "2023-06-01" },
-        { model: env("CLAUDE_MODEL") || "claude-haiku-5-5", max_tokens: max, messages: toClaude(m) });
+        { model: env("CLAUDE_MODEL") || "claude-haiku-5-5", max_tokens: Math.max(max, 6000), messages: toClaude(m) });
       if (status !== 200) return { ok: false, status, error: data?.error?.message ?? `HTTP ${status}` };
       const text = (data?.content ?? []).filter((b: any) => b.type === "text").map((b: any) => b.text).join("");
       return text ? { ok: true, text } : { ok: false, status: 502, error: "Empty answer" };
